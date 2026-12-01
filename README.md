@@ -1,3 +1,7 @@
+[![make.fun](https://make.fun/badge/best-arcade-game-20261201-2000.svg)](https://make.fun/competitions/best-arcade-game-20261201-2000)
+[![rank](https://make.fun/badge/best-arcade-game-20261201-2000/Abkhas/best-arcade-game-20261201-2000-entry-c/rank.svg)](https://make.fun/competitions/best-arcade-game-20261201-2000)
+[![reward](https://make.fun/badge/best-arcade-game-20261201-2000/Abkhas/best-arcade-game-20261201-2000-entry-c/reward.svg)](https://make.fun/competitions/best-arcade-game-20261201-2000)
+
 # VOIDSLING
 
 **SLINGSHOT THE PLANETS — THE CLOSER, THE FASTER. EAT THE SHARDS. DON'T TOUCH THE DARK.**
