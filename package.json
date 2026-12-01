@@ -1,0 +1,19 @@
+{
+  "name": "voidsling",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VOIDSLING — a painted arcade slingshot game through a collapsing star system",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "shots": "node tools/build.mjs && node tools/capture.mjs && node tools/dossier.mjs",
+    "serve": "node tools/serve.mjs",
+    "dossier": "node tools/dossier.mjs",
+    "checks": "node main.ts"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sharp": "^0.34.4",
+    "typescript": "^5.9.3"
+  },
+  "type": "module"
+}
