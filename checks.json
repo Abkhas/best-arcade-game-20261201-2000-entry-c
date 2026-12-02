@@ -16,37 +16,37 @@
       "id": 2,
       "label": "source split into single-job modules and bundled",
       "pass": true,
-      "detail": "10 simulation modules + 8 render modules; dist/voidsling.js 131 KiB"
+      "detail": "10 simulation modules + 8 render modules; dist/voidsling.js 138 KiB"
     },
     {
       "id": 3,
       "label": "exactly four screenshots, each <= 256 KiB and within 1280/480 bounds",
       "pass": true,
-      "detail": "01-cover.jpg 1280x720 173.6 KiB · 02-pick.jpg 1280x720 140.0 KiB · 03-gameover.jpg 1280x720 120.9 KiB · 04-starfall.jpg 1280x720 175.9 KiB"
+      "detail": "01-cover.jpg 1280x720 175.7 KiB · 02-pick.jpg 1280x720 138.2 KiB · 03-gameover.jpg 1280x720 120.7 KiB · 04-starfall.jpg 1280x720 175.8 KiB"
     },
     {
       "id": 4,
       "label": "cover render is byte-identical across two independent fixed-seed renders",
       "pass": true,
-      "detail": "raw 6cec1087bde637d7… · packed 07f734bbef5baa9d…"
+      "detail": "raw 547be40ce25d58a7… · packed 69f81a37372d47c8…"
     },
     {
       "id": 5,
-      "label": "dossier + all four shots share WAVE 7 / 14,260 / 19 runs / 3 lives / 12 shards / 78% hull",
+      "label": "dossier + all four shots share WAVE 6 / 18,940 / 23 runs / 4 lives / 27 shards / 64% hull (all differ from v1)",
       "pass": true,
-      "detail": "wave 7 · score 14260 · best 14260 · runs 19 · lives 3 · shards 12 · hull 78%"
+      "detail": "wave 6 · score 18940 · best 21480 · runs 23 · lives 4 · shards 27 · hull 64%"
     },
     {
       "id": 6,
-      "label": "six-line run ledger sums exactly to 14,260",
+      "label": "six-line run ledger sums exactly to 18,940",
       "pass": true,
-      "detail": "STAR SHARDS 4480 · SLINGSHOT CHAIN 3920 · WAVE CLEARS 2250 · ROCK BURSTS 1610 · ORBIT HARVESTS 1200 · BOSS DAMAGE 800 = 14260"
+      "detail": "STAR SHARDS 6120 · SLINGSHOT CHAIN 4380 · WAVE CLEARS 2760 · ROCK BURSTS 2140 · ORBIT HARVESTS 1640 · BOSS DAMAGE 1900 = 18940"
     },
     {
       "id": 7,
-      "label": "nine named waves, boss state machine, x16 cap, cover rule and game-over lines present",
+      "label": "nine named waves, boss state machine, x16 cap, cover rule, game-over lines, and the heat/vent interlock",
       "pass": true,
-      "detail": "DRIFT / SHOWER / THE KING / CROSSWIND / ROCK STORM / FLARE RUN / STARFALL / THE KING RETURNS / DAWN · PULL → SPIN → DEVOUR · max chain x16"
+      "detail": "DRIFT / SHOWER / THE KING / CROSSWIND / ROCK STORM / FLARE RUN / STARFALL / THE KING RETURNS / DAWN · PULL → SPIN → DEVOUR · max chain x16 · HEAT 0–100 ↔ VENT 6 shards"
     },
     {
       "id": 8,
@@ -58,39 +58,40 @@
   "screenshots": [
     {
       "file": "shots/01-cover.jpg",
-      "bytes": 177756,
-      "sha256": "07f734bbef5baa9d3d293aff33760830cfa056610b7469d358c99a5c8ee98f85"
+      "bytes": 179902,
+      "sha256": "69f81a37372d47c89bf693d7226425cfb8922caf5cf4249ddf1cdb86bbc24e03"
     },
     {
       "file": "shots/02-pick.jpg",
-      "bytes": 143313,
-      "sha256": "db11aeb06c47ff0820d887c15a99b229782808d7ed8f436375695c5f1e6a7fbc"
+      "bytes": 141478,
+      "sha256": "d7afc6ad11e9483940ef52beb04f308cdb8a6bbdc9dc29eb72dc7323d39cdabf"
     },
     {
       "file": "shots/03-gameover.jpg",
-      "bytes": 123785,
-      "sha256": "1826bce7d783fbe39069b073cedaf9643938411b61680266ef1eacbd2d2dae6f"
+      "bytes": 123647,
+      "sha256": "00c46dfed0c8ddf4dd1ab17dcb44cbcc4eda0196ba5a36dd8bbc08b213ea8554"
     },
     {
       "file": "shots/04-starfall.jpg",
-      "bytes": 180085,
-      "sha256": "5a78e0fe9877047f1567861d0aa603e85db592356169bccfdaa392f1b4055ef0"
+      "bytes": 180041,
+      "sha256": "8eecb8e1e0bed6f52c51198358c4affb07f7ce51558d179ae52ec05c1aa88655"
     }
   ],
   "saveState": {
-    "wave": 7,
-    "waveName": "STARFALL",
-    "score": 14260,
-    "best": 14260,
-    "runs": 19,
-    "lives": 3,
-    "shards": 12,
-    "hull": 78,
+    "wave": 6,
+    "waveName": "FLARE RUN",
+    "score": 18940,
+    "best": 21480,
+    "runs": 23,
+    "lives": 4,
+    "shards": 27,
+    "hull": 64,
     "hullMax": 100,
     "multiplier": 8,
-    "waveTimer": 47,
+    "heat": 74,
+    "waveTimer": 38,
     "waveDuration": 60,
-    "bossHp": 3,
+    "bossHp": 2,
     "bossHpMax": 5,
     "maxChain": 8
   }

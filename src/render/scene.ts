@@ -128,17 +128,19 @@ export function renderScene(
 }
 
 function drawStarfallBanner(ctx: CanvasRenderingContext2D): void {
+  // Mid-field zone (y 250–330). Keeps clear of the score/wave/heat column,
+  // which owns y 30–240 on the right and y 30–200 on the left.
   ctx.save();
-  ctx.globalAlpha = 0.84;
-  drawText(ctx, 'STARFALL', 640, 198, {
-    size: 66,
+  ctx.globalAlpha = 0.8;
+  drawText(ctx, 'STARFALL', 640, 300, {
+    size: 52,
     weight: 700,
     font: 'Georgia, "Palatino Linotype", serif',
     align: 'center',
-    color: gildedGradient(ctx, 260, 198, 760, 80),
+    color: gildedGradient(ctx, 340, 300, 600, 64),
     glow: 'rgba(255,120,40,0.95)',
-    glowBlur: 40,
-    letterSpacing: 24,
+    glowBlur: 34,
+    letterSpacing: 14,
   });
   ctx.restore();
 }

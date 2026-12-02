@@ -4,6 +4,7 @@
 import {
   BURST,
   COMET,
+  HEAT,
   HULL,
   ORBIT,
   SLING,
@@ -16,6 +17,7 @@ import {
   floatText,
   formatNum,
   freshComet,
+  heatScoreFactor,
   sparkBurst,
   toast,
   type GameState,
@@ -29,11 +31,13 @@ import type { InputFrame } from './input';
 
 let burstCooldown = 0;
 let orbitCooldown = 0;
+let ventCooldown = 0;
 
 export function stepGame(state: GameState, dt: number, input: InputFrame): void {
   state.time += dt;
   burstCooldown = Math.max(0, burstCooldown - dt);
   orbitCooldown = Math.max(0, orbitCooldown - dt);
+  ventCooldown = Math.max(0, ventCooldown - dt);
   state.shake = Math.max(0, state.shake - dt * 30);
   state.flash = Math.max(0, state.flash - dt * 2.4);
   state.hitFlash = Math.max(0, state.hitFlash - dt * 3.2);
@@ -53,9 +57,14 @@ export function stepGame(state: GameState, dt: number, input: InputFrame): void 
     if (state.mode !== 'playing') continue;
     if (action === 'burst') doBurst(state);
     if (action === 'orbit') doOrbitLock(state);
+    if (action === 'vent') doVent(state);
   }
 
   if (state.mode !== 'playing') return;
+
+  // The core sheds heat when EMBER is not skimming. Safe flying is free but
+  // cold: no score bonus, no fast chain.
+  state.heat = Math.max(0, state.heat - HEAT.cool * dt);
 
   simulateComet(state, dt, input);
   if (state.mode !== 'playing') return;
@@ -136,8 +145,17 @@ function simulateComet(state: GameState, dt: number, input: InputFrame): void {
   const sling = trySlingshot(state, c, state.planets, dt);
   if (sling) {
     chainUp(state, sling.closeness > 0.74 ? 2 : 1);
-    const gained = (SLING.baseScore + SLING.baseScore * sling.closeness) * state.multiplier;
+    // Hot core pays more on every pass. The price is paid at 100% heat.
+    const gained =
+      (SLING.baseScore + SLING.baseScore * sling.closeness) *
+      state.multiplier *
+      heatScoreFactor(state);
     addScore(state, gained);
+    state.heat = Math.min(
+      HEAT.max,
+      state.heat + HEAT.slingGain * (0.55 + sling.closeness * (HEAT.closenessGain / HEAT.slingGain)),
+    );
+    if (state.heat >= HEAT.max) igniteCore(state);
     state.stats.sling += gained;
     state.slingFlash = { age: 0, x: c.x, y: c.y, multiplier: state.multiplier };
     sparkBurst(state, c.x, c.y, 26, 34, 190);
@@ -208,9 +226,10 @@ function updateShards(state: GameState, dt: number): void {
 
 function collectShard(state: GameState, shard: { x: number; y: number; value: number }): void {
   const value = state.shardValue * shard.value;
-  addScore(state, value * state.multiplier);
+  const earned = Math.round(value * state.multiplier * heatScoreFactor(state));
+  addScore(state, earned);
   state.shards += 1;
-  state.stats.shards += value * state.multiplier;
+  state.stats.shards += earned;
   state.hull = Math.min(state.hullMax, state.hull + HULL.shardRepair);
   state.shardsOnField = state.shardsOnField.filter((s) => s !== shard);
   sparkBurst(state, shard.x, shard.y, 7, 46, 90);
@@ -218,7 +237,7 @@ function collectShard(state: GameState, shard: { x: number; y: number; value: nu
     state,
     shard.x,
     shard.y - 8,
-    `+${formatNum(value * state.multiplier)}`,
+    `+${formatNum(earned)}`,
     '#ffe9b5',
     'rgba(255,170,60,0.8)',
     14,
@@ -375,6 +394,7 @@ function respawn(state: GameState): void {
   const comet = freshComet(x, y, rand.range(0, Math.PI * 2));
   state.comet = comet;
   state.hull = Math.min(state.hullMax, Math.max(state.hull, state.hullMax * 0.6));
+  state.heat = Math.min(state.heat, 45);
   state.invuln = COMET.respawnInvuln;
   state.multiplier = 1;
   state.chainTimer = 0;
@@ -448,6 +468,68 @@ function doOrbitLock(state: GameState): void {
   sparkBurst(state, state.comet.x, state.comet.y, 18, 160, 120);
 }
 
+/**
+ * Heat hit 100: the core fires on its own. EMBER takes hull damage and the
+ * blast drags a ring of void rocks inward. This is the aggressive-run tax.
+ */
+function igniteCore(state: GameState): void {
+  state.heat = HEAT.igniteReset;
+  state.hull -= HEAT.igniteDamage;
+  state.hitFlash = 1;
+  state.flash = Math.max(state.flash, 0.42);
+  state.shake = Math.max(state.shake, 15);
+  sparkBurst(state, state.comet.x, state.comet.y, 54, 12, 250);
+  toast(state, `CORE IGNITION · HULL -${HEAT.igniteDamage} · VOID ROCKS PULLED IN`, 'rose');
+  for (let i = 0; i < HEAT.igniteRocks; i++) {
+    const a = state.rand.range(0, Math.PI * 2);
+    const dist = state.rand.range(150, 270);
+    const speed = state.rand.range(55, 115);
+    state.rocks.push({
+      x: state.comet.x + Math.cos(a) * dist,
+      y: state.comet.y + Math.sin(a) * dist,
+      vx: -Math.cos(a) * speed,
+      vy: -Math.sin(a) * speed,
+      r: state.rand.range(12, 20),
+      rot: state.rand.range(0, Math.PI * 2),
+      spin: state.rand.range(-0.5, 0.5),
+      seed: state.rand.int(1, 0x7fffffff),
+      kind: 'void',
+      life: 9,
+    });
+  }
+  if (state.hull <= 0) {
+    state.hull = 0;
+    killComet(state, 'CORE IGNITION — EMBER BURNED OUT');
+  }
+}
+
+/** VENT: pay shards to dump heat before ignition. Shards are also BURST and ORBIT fuel. */
+function doVent(state: GameState): void {
+  if (ventCooldown > 0 || state.mode !== 'playing') return;
+  if (state.heat < 12) {
+    toast(state, 'CORE ALREADY COOL', 'jade');
+    return;
+  }
+  if (state.shards < HEAT.ventCost) {
+    toast(state, `NEED ${HEAT.ventCost} SHARDS TO VENT — FLY WIDE TO COOL`, 'rose');
+    return;
+  }
+  state.shards -= HEAT.ventCost;
+  state.heat = Math.max(0, state.heat - HEAT.ventDrop);
+  ventCooldown = 0.45;
+  sparkBurst(state, state.comet.x, state.comet.y, 20, 180, 120);
+  floatText(
+    state,
+    state.comet.x,
+    state.comet.y - 30,
+    'HEAT VENTED',
+    '#a8e2ff',
+    'rgba(80,170,255,0.85)',
+    15,
+  );
+  toast(state, `HEAT VENTED · -${HEAT.ventCost} SHARDS · ${Math.round(state.heat)}%`, 'jade');
+}
+
 function updateTimers(state: GameState, dt: number): void {
   state.waveTimer = Math.max(0, state.waveTimer - dt);
   const sling = state.slingFlash;
@@ -511,6 +593,7 @@ export function beginWave(state: GameState, wave: number): void {
   const comet = freshComet(640, 410, -Math.PI / 2);
   state.comet = comet;
   state.invuln = 1.6;
+  state.heat = Math.max(HEAT.start, state.heat * 0.55);
   state.multiplier = 1;
   state.chainTimer = 0;
   state.mode = 'playing';
@@ -552,6 +635,7 @@ export function restartRun(state: GameState): void {
   Object.assign(state, fresh);
   burstCooldown = 0;
   orbitCooldown = 0;
+  ventCooldown = 0;
   beginWave(state, 1);
 }
 
@@ -565,4 +649,4 @@ export function debugOrbitAround(state: GameState, planet: Planet): void {
   };
 }
 
-export const __updateInternals = { burstCooldown, orbitCooldown };
+export const __updateInternals = { burstCooldown, orbitCooldown, ventCooldown };

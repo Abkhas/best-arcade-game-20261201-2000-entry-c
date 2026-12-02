@@ -7,7 +7,7 @@ mkdirSync('dist', { recursive: true });
 await build({
   entryPoints: ['main.ts'],
   bundle: true,
-  external: ['./tools/verify.mjs'],
+  external: ['./tools/verify.mjs', 'node:fs/promises', 'node:path'],
   format: 'iife',
   target: 'chrome110',
   outfile: 'dist/voidsling.js',

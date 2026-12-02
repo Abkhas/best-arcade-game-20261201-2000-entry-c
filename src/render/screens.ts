@@ -29,9 +29,14 @@ export function drawVeil(ctx: CanvasRenderingContext2D, strength = 0.55): void {
 }
 
 export function drawCoverOverlay(ctx: CanvasRenderingContext2D, state: GameState): void {
+  // Boss band (top, y 0–286) and headline band (y 330–560) are separate zones:
+  // the rule marks the hand-off, and the headline never rides over the King's
+  // name, HP, or state label again.
+  hairline(ctx, 360, 292, 920, 'rgba(255,205,130,0.2)');
+
   ctx.save();
-  ctx.translate(540, 322);
-  ctx.rotate(-0.2);
+  ctx.translate(520, 430);
+  ctx.rotate(-0.17);
   drawText(ctx, 'SLINGSHOT!', 3, 5, {
     size: 62,
     weight: 700,
@@ -55,8 +60,8 @@ export function drawCoverOverlay(ctx: CanvasRenderingContext2D, state: GameState
   ctx.restore();
 
   ctx.save();
-  ctx.translate(790, 412);
-  ctx.rotate(-0.2);
+  ctx.translate(800, 506);
+  ctx.rotate(-0.17);
   drawText(ctx, 'x8', 4, 6, {
     size: 96,
     weight: 700,
@@ -242,7 +247,7 @@ export function drawPickScreen(ctx: CanvasRenderingContext2D, state: GameState):
     });
   });
 
-  drawText(ctx, '1 / 2 / 3  —  TAKE ONE  ·  B BURST SPENDS 10 SHARDS  ·  O ORBIT LOCK SPENDS 5', 640, 566, {
+  drawText(ctx, '1 / 2 / 3  —  TAKE ONE  ·  B BURST 10  ·  O ORBIT 5  ·  V VENT 6 SHARDS — HEAT PAYS', 640, 566, {
     size: 10,
     weight: 700,
     align: 'center',
@@ -411,7 +416,9 @@ export function drawGameOverScreen(ctx: CanvasRenderingContext2D, state: GameSta
   drawText(ctx, 'SECTOR ORIN · THE LAST DAWN', lx, 546, {
     size: 8,
     weight: 700,
-    color: 'rgba(255,214,160,0.32)',
+    color: 'rgba(255,222,178,0.52)',
+    glow: 'rgba(40,10,20,0.9)',
+    glowBlur: 6,
     letterSpacing: 3,
   });
 }

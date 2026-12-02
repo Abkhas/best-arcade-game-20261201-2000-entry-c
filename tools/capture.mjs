@@ -121,7 +121,7 @@ async function newTarget(url) {
 }
 
 async function renderShot(cdp, shot, extraWait = 120) {
-  const url = `${BASE}/?shot=${shot}&seed=14260&freeze=1`;
+  const url = `${BASE}/?shot=${shot}&seed=18940&freeze=1`;
   await cdp.send('Page.navigate', { url });
   const deadline = Date.now() + 15000;
   let ready = false;
@@ -237,7 +237,7 @@ async function main() {
     const manifest = {
       renderedBy: 'headless Chrome via DevTools Protocol, live game canvas',
       baseUrl: BASE,
-      seed: 14260,
+      seed: 18940,
       rawCoverHashes: [hashA, hashB],
       coverIdentical: hashA === hashB,
       shots: [],
@@ -261,7 +261,7 @@ async function main() {
       manifest.shots.push({
         file: shot.name,
         label: shot.label,
-        sourceUrl: `${BASE}/?shot=${shot.label}&seed=14260&freeze=1`,
+        sourceUrl: `${BASE}/?shot=${shot.label}&seed=18940&freeze=1`,
         width: packed.width,
         height: packed.height,
         bytes: packed.bytes,

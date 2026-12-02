@@ -1,5 +1,5 @@
 // Frozen, deterministic save states for the four screenshots.
-// Every shot shares WAVE 7 / 14,260 / x8 / HULL 78% / SHARDS 12 / LIVES 3.
+// Every shot shares WAVE 6 / 18,940 / x8 / HEAT 74% / HULL 64% / SHARDS 27 / LIVES 4.
 
 import { FIXED_SEED, VIEW } from './config';
 import { createBoss } from './boss';
@@ -16,21 +16,22 @@ import {
 export type ShotKind = 'cover' | 'pick' | 'gameover' | 'starfall';
 
 export function buildStagedState(kind: ShotKind, seed = FIXED_SEED): GameState {
-  const state = createLiveGame(seed, 19, 14260);
+  const state = createLiveGame(seed, 23, 21480);
   syncSaveForScreenshot(state);
   state.staged = true;
   state.mode = 'playing';
-  state.wave = 7;
-  state.waveName = 'STARFALL';
-  state.waveTimer = 47;
+  state.wave = 6;
+  state.waveName = 'FLARE RUN';
+  state.waveTimer = 38;
   state.waveDuration = 60;
-  state.hull = 78;
-  state.shards = 12;
-  state.lives = 3;
+  state.hull = 64;
+  state.shards = 27;
+  state.lives = 4;
+  state.heat = 74;
   state.multiplier = 8;
   state.chainTimer = 3.4;
   state.maxChain = 8;
-  state.planets = createPlanetsForWave(7, seed);
+  state.planets = createPlanetsForWave(6, seed);
   state.rocks = [];
   state.shardsOnField = [];
   state.sparks = [];
@@ -40,12 +41,12 @@ export function buildStagedState(kind: ShotKind, seed = FIXED_SEED): GameState {
   state.invuln = 0;
   state.time = 14.2;
 
-  const rand = new Rand(seed ^ 0x1426);
+  const rand = new Rand(seed ^ 0x1894);
   state.boss = createBoss(state, 'loom');
   if (state.boss) {
     state.boss.hostile = false;
     state.boss.visible = true;
-    state.boss.hp = 3;
+    state.boss.hp = 2;
     state.boss.maxHp = 5;
     state.boss.state = 'PULL';
     state.boss.stateTime = 1.7;
@@ -93,8 +94,8 @@ export function buildStagedState(kind: ShotKind, seed = FIXED_SEED): GameState {
 
 function configureCover(state: GameState, rand: Rand): void {
   state.time = 14.2;
-  const angle = -0.55;
-  const head = { x: 952, y: 300 };
+  const angle = -0.5;
+  const head = { x: 900, y: 336 };
   state.comet.x = head.x;
   state.comet.y = head.y;
   state.comet.angle = angle;
@@ -102,11 +103,12 @@ function configureCover(state: GameState, rand: Rand): void {
   state.comet.vy = Math.sin(angle) * 520;
   state.comet.trail = makeTrail(head, angle, 34, 8.6);
   state.multiplier = 8;
+  state.heat = 74;
 
   if (state.boss) {
-    state.boss.x = 662;
-    state.boss.y = 116;
-    state.boss.r = 56;
+    state.boss.x = 640;
+    state.boss.y = 112;
+    state.boss.r = 46;
     state.boss.state = 'PULL';
     state.boss.stateTime = 1.7;
   }
