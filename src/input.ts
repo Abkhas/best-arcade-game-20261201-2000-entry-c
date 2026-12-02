@@ -1,6 +1,14 @@
-// Keyboard input. Controls are read same-frame: thrust, steer, B, O, R, 1-2-3.
+// Keyboard input. Controls are read same-frame: thrust, steer, B, O, V, R, 1-2-3.
 
-export type GameAction = 'burst' | 'orbit' | 'restart' | 'pick1' | 'pick2' | 'pick3' | 'start';
+export type GameAction =
+  | 'burst'
+  | 'orbit'
+  | 'vent'
+  | 'restart'
+  | 'pick1'
+  | 'pick2'
+  | 'pick3'
+  | 'start';
 
 export interface InputFrame {
   thrust: number; // -1 .. 1
@@ -21,6 +29,8 @@ function actionFor(code: string): GameAction | null {
       return 'burst';
     case 'KeyO':
       return 'orbit';
+    case 'KeyV':
+      return 'vent';
     case 'KeyR':
       return 'restart';
     case 'Digit1':

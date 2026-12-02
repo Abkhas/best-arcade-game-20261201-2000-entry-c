@@ -8,14 +8,16 @@ import { readConfig } from './parse-config.mjs';
 
 const LIMIT = 256 * 1024;
 const EXPECTED = {
-  wave: 7,
-  score: 14260,
-  best: 14260,
-  runs: 19,
-  lives: 3,
-  shards: 12,
-  hull: 78,
+  wave: 6,
+  score: 18940,
+  best: 21480,
+  runs: 23,
+  lives: 4,
+  shards: 27,
+  hull: 64,
 };
+// v1 fingerprint that must not survive the reskin check.
+const V1 = { wave: 7, score: 14260, runs: 19, shards: 12, hull: 78 };
 
 function read(path) {
   return readFileSync(path, 'utf8');
@@ -121,17 +123,24 @@ export async function runChecks() {
 
   // 5 — one save state across dossier and all shots.
   const dossierSaves = (dossier.screenshots ?? []).every((s) => sameSave(s.saveState, dossier.saveState));
+  const differsFromV1 =
+    saveState.score !== V1.score &&
+    saveState.wave !== V1.wave &&
+    saveState.runs !== V1.runs &&
+    saveState.shards !== V1.shards &&
+    saveState.hull !== V1.hull;
   const saveOk =
     sameSave(saveState, EXPECTED) &&
     sameSave(dossier.saveState, saveState) &&
     dossierSaves &&
+    differsFromV1 &&
     stagedSrc.includes('syncSaveForScreenshot') &&
     stagedSrc.includes("'pick'") &&
     stagedSrc.includes("'gameover'") &&
     stagedSrc.includes("'starfall'");
   add(
     5,
-    'dossier + all four shots share WAVE 7 / 14,260 / 19 runs / 3 lives / 12 shards / 78% hull',
+    'dossier + all four shots share WAVE 6 / 18,940 / 23 runs / 4 lives / 27 shards / 64% hull (all differ from v1)',
     saveOk,
     `wave ${saveState.wave} · score ${saveState.score} · best ${saveState.best} · runs ${saveState.runs} · lives ${saveState.lives} · shards ${saveState.shards} · hull ${saveState.hull}%`,
   );
@@ -144,7 +153,7 @@ export async function runChecks() {
     breakdown.every((line, i) => dossier.scoreBreakdown?.[i]?.label === line.label && dossier.scoreBreakdown?.[i]?.value === line.value);
   add(
     6,
-    'six-line run ledger sums exactly to 14,260',
+    'six-line run ledger sums exactly to 18,940',
     ledgerOk,
     breakdown.map((l) => `${l.label} ${l.value}`).join(' · ') + ` = ${total}`,
   );
@@ -174,12 +183,20 @@ export async function runChecks() {
     screensSrc.includes('MAX CHAIN x') &&
     screensSrc.includes('PRESS R — INSTANT RESTART') &&
     screensSrc.includes('BEST ') &&
-    screensSrc.includes('RUNS ');
+    screensSrc.includes('RUNS ') &&
+    screensSrc.includes('ctx.translate(520, 430)') &&
+    screensSrc.includes('hairline(ctx, 360, 292, 920') &&
+    hudSrc.includes('EMBER HEAT') &&
+    hudSrc.includes('V VENT') &&
+    allSrc.includes('igniteCore') &&
+    allSrc.includes('doVent') &&
+    allSrc.includes("action === 'vent'") &&
+    allSrc.includes('heatScoreFactor');
   add(
     7,
-    'nine named waves, boss state machine, x16 cap, cover rule and game-over lines present',
+    'nine named waves, boss state machine, x16 cap, cover rule, game-over lines, and the heat/vent interlock',
     contentOk,
-    `${waves.join(' / ')} · PULL → SPIN → DEVOUR · max chain x16`,
+    `${waves.join(' / ')} · PULL → SPIN → DEVOUR · max chain x16 · HEAT 0–100 ↔ VENT ${6} shards`,
   );
 
   // 8 — live page renders the canvas; manifest links each shot to a game URL.

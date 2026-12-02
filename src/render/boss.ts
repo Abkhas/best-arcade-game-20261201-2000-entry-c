@@ -9,7 +9,7 @@ import { drawText, hsla, softPool } from './brush';
 export function drawBoss(ctx: CanvasRenderingContext2D, boss: Boss, time: number): void {
   if (!boss.visible) return;
   const r = boss.r;
-  const rand = new Rand(14260);
+  const rand = new Rand(18940);
   ctx.save();
   ctx.translate(boss.x, boss.y);
 

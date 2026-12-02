@@ -1,6 +1,6 @@
 // The shape of a run: comet, planets, threats, score economy, staged save flags.
 
-import { COMET, HULL, SAVE_STATE, SLING, WAVE_NAMES } from './config';
+import { COMET, HEAT, HULL, SAVE_STATE, SLING, WAVE_NAMES } from './config';
 import { createPlanetsForWave } from './planets';
 import { Rand } from './rng';
 
@@ -181,6 +181,8 @@ export interface GameState {
   shards: number;
   hull: number;
   hullMax: number;
+  /** EMBER core heat: 0–100, raises score and risks ignition. */
+  heat: number;
   multiplier: number;
   maxChain: number;
   chainTimer: number;
@@ -326,6 +328,7 @@ export function createLiveGame(seed: number, runs = 19, best: number = SAVE_STAT
     shards: 6,
     hull: HULL.max,
     hullMax: HULL.max,
+    heat: HEAT.start,
     multiplier: 1,
     maxChain: 1,
     chainTimer: 0,
@@ -390,10 +393,16 @@ export function syncSaveForScreenshot(state: GameState): void {
   state.shards = SAVE_STATE.shards;
   state.hull = SAVE_STATE.hull;
   state.hullMax = SAVE_STATE.hullMax;
+  state.heat = SAVE_STATE.heat;
   state.multiplier = SAVE_STATE.multiplier;
   state.maxChain = SAVE_STATE.maxChain;
   state.waveTimer = SAVE_STATE.waveTimer;
   state.waveDuration = SAVE_STATE.waveDuration;
+}
+
+/** Multiplier on sling and shard score from core heat (+0% cold → +75% hot). */
+export function heatScoreFactor(state: GameState): number {
+  return 1 + (state.heat / HEAT.max) * HEAT.scoreBonus;
 }
 
 export function newCometAt(x: number, y: number, angle: number): Comet {

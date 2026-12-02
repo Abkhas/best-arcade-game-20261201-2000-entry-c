@@ -6,33 +6,34 @@ export const VIEW = {
   height: 720,
 } as const;
 
-/** The one save state every screenshot inherits (wave 7, 0:47 left). */
+/** The one save state every screenshot inherits (wave 6, 0:38 left). */
 export const SAVE_STATE = {
-  wave: 7,
-  waveName: 'STARFALL',
-  score: 14260,
-  best: 14260,
-  runs: 19,
-  lives: 3,
-  shards: 12,
-  hull: 78,
+  wave: 6,
+  waveName: 'FLARE RUN',
+  score: 18940,
+  best: 21480,
+  runs: 23,
+  lives: 4,
+  shards: 27,
+  hull: 64,
   hullMax: 100,
   multiplier: 8,
-  waveTimer: 47,
+  heat: 74,
+  waveTimer: 38,
   waveDuration: 60,
-  bossHp: 3,
+  bossHp: 2,
   bossHpMax: 5,
   maxChain: 8,
 } as const;
 
-/** Six lines that add up, exactly, to 14,260. */
+/** Six lines that add up, exactly, to 18,940. */
 export const SCORE_BREAKDOWN = [
-  { label: 'STAR SHARDS', value: 4480 },
-  { label: 'SLINGSHOT CHAIN', value: 3920 },
-  { label: 'WAVE CLEARS', value: 2250 },
-  { label: 'ROCK BURSTS', value: 1610 },
-  { label: 'ORBIT HARVESTS', value: 1200 },
-  { label: 'BOSS DAMAGE', value: 800 },
+  { label: 'STAR SHARDS', value: 6120 },
+  { label: 'SLINGSHOT CHAIN', value: 4380 },
+  { label: 'WAVE CLEARS', value: 2760 },
+  { label: 'ROCK BURSTS', value: 2140 },
+  { label: 'ORBIT HARVESTS', value: 1640 },
+  { label: 'BOSS DAMAGE', value: 1900 },
 ] as const;
 
 export const WAVE_NAMES = [
@@ -112,4 +113,28 @@ export const HULL = {
   max: 100,
 } as const;
 
-export const FIXED_SEED = 0x5eed_1426;
+/**
+ * EMBER HEAT — the second system.
+ *
+ * Slingshot passes pour heat into the core, and the hotter EMBER runs the more
+ * every shard and every chain pass is worth. Heat also has to go somewhere:
+ * vent it for shards (the same shards BURST and ORBIT LOCK need) or keep
+ * skimming and risk IGNITION — hull burn plus a ring of void rocks. Flying
+ * wide cools the core for free but collapses the multiplier and the bonus.
+ */
+export const HEAT = {
+  max: 100,
+  start: 16,
+  slingGain: 15,
+  closenessGain: 9,
+  cool: 7.5,
+  ventCost: 6,
+  ventDrop: 45,
+  igniteDamage: 22,
+  igniteReset: 42,
+  igniteRocks: 8,
+  scoreBonus: 0.75,
+  warnAt: 72,
+} as const;
+
+export const FIXED_SEED = 0x5eed_1894;

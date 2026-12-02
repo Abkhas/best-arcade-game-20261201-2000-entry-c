@@ -2,7 +2,7 @@
 // no heavy panels. Numbers sit in corners and on world objects.
 
 import { formatClock, formatNum, type GameState } from '../state';
-import { PALETTE } from '../config';
+import { HEAT, PALETTE } from '../config';
 import {
   drawText,
   gildedGradient,
@@ -25,6 +25,7 @@ export function drawHud(ctx: CanvasRenderingContext2D, state: GameState, opts: H
   if (opts.cover) drawRule(ctx);
   drawScore(ctx, state);
   drawWaveClock(ctx, state);
+  if (state.mode === 'playing') drawHeat(ctx, state);
   drawLives(ctx, state);
   drawHull(ctx, state);
   drawShards(ctx, state);
@@ -32,7 +33,7 @@ export function drawHud(ctx: CanvasRenderingContext2D, state: GameState, opts: H
     drawFlareTracker(ctx, state);
   }
   if (opts.controls) {
-    drawText(ctx, 'ARROWS / WASD FLY  ·  B BURST  ·  O ORBIT LOCK  ·  R RESTART', 640, 704, {
+    drawText(ctx, 'ARROWS / WASD FLY  ·  B BURST  ·  O ORBIT LOCK  ·  V VENT  ·  R RESTART', 640, 704, {
       size: 9.5,
       align: 'center',
       color: 'rgba(255,238,210,0.68)',
@@ -120,8 +121,8 @@ function drawWaveClock(ctx: CanvasRenderingContext2D, state: GameState): void {
     weight: 700,
     align: 'right',
     color: '#ffe6ba',
-    glow: 'rgba(255,100,50,0.75)',
-    glowBlur: 10,
+    glow: 'rgba(38,8,22,0.95)',
+    glowBlur: 9,
     letterSpacing: 3.4,
   });
   drawText(ctx, formatClock(state.waveTimer), right, 112, {
@@ -141,6 +142,84 @@ function drawWaveClock(ctx: CanvasRenderingContext2D, state: GameState): void {
     color: 'rgba(255,214,160,0.66)',
     letterSpacing: 3.4,
   });
+}
+
+/**
+ * EMBER HEAT — the visible half of the interlock. Filling it raises every
+ * score; capping it costs hull and shards. Kept in the right column so it
+ * never collides with the boss band or the cover headline.
+ */
+function drawHeat(ctx: CanvasRenderingContext2D, state: GameState): void {
+  const x = 984;
+  const right = 1232;
+  const y = 210;
+  const width = right - x;
+  const pct = Math.max(0, Math.min(1, state.heat / HEAT.max));
+  const hot = state.heat >= HEAT.warnAt;
+  const pulse = hot ? 0.72 + Math.sin(state.time * 7) * 0.28 : 1;
+
+  drawText(ctx, 'EMBER HEAT', x, y, {
+    size: 9.5,
+    weight: 700,
+    color: hot ? '#ffc0a8' : 'rgba(255,224,166,0.8)',
+    glow: hot ? 'rgba(255,60,50,0.95)' : 'rgba(70,16,20,0.85)',
+    glowBlur: hot ? 10 : 5,
+    letterSpacing: 3.4,
+  });
+  drawText(ctx, `${Math.round(state.heat)}%`, right, y, {
+    size: 13,
+    weight: 700,
+    align: 'right',
+    font: 'Georgia, serif',
+    color: hot ? '#ff8f7a' : '#ffe9b8',
+    glow: hot ? 'rgba(255,60,50,0.95)' : 'rgba(255,160,60,0.85)',
+    glowBlur: hot ? 12 : 8,
+  });
+
+  const barY = y + 8;
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,206,140,0.14)';
+  ctx.fillRect(x, barY, width, 4);
+  const fill = ctx.createLinearGradient(x, barY, right, barY);
+  fill.addColorStop(0, '#ffd477');
+  fill.addColorStop(0.55, '#ff9a5a');
+  fill.addColorStop(1, '#ff5677');
+  ctx.globalAlpha = pulse;
+  ctx.fillStyle = fill;
+  ctx.shadowColor = hot ? 'rgba(255,60,50,0.95)' : 'rgba(255,150,70,0.75)';
+  ctx.shadowBlur = hot ? 12 : 7;
+  ctx.fillRect(x, barY, width * pct, 4);
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(255,220,170,0.3)';
+  for (let i = 1; i < 4; i++) {
+    ctx.fillRect(x + (width / 4) * i, barY, 1, 4);
+  }
+  ctx.restore();
+
+  const canVent = state.shards >= HEAT.ventCost;
+  const bonus = Math.round((state.heat / HEAT.max) * HEAT.scoreBonus * 100);
+  drawText(
+    ctx,
+    hot
+      ? canVent
+        ? `HEAT +${bonus}% · OVERHEAT · V VENT -${HEAT.ventCost}`
+        : `OVERHEAT · FLY WIDE TO COOL`
+      : canVent
+        ? `HEAT +${bonus}% SCORE · V VENT -${HEAT.ventCost}`
+        : 'FLY WIDE TO COOL',
+    right,
+    y + 27,
+    {
+      size: 8.5,
+      weight: 700,
+      align: 'right',
+      color: hot ? 'rgba(255,170,150,0.92)' : 'rgba(255,214,170,0.5)',
+      letterSpacing: 2,
+      glow: 'rgba(70,16,20,0.8)',
+      glowBlur: 4,
+    },
+  );
 }
 
 function drawLives(ctx: CanvasRenderingContext2D, state: GameState): void {
@@ -284,8 +363,8 @@ function drawFlareTracker(ctx: CanvasRenderingContext2D, state: GameState): void
     size: 11,
     weight: 700,
     align: 'right',
-    color: soonest < 4 ? '#ffd3a0' : 'rgba(255,226,190,0.85)',
-    glow: `rgba(255,${soonest < 4 ? 70 : 130},55,${pulse})`,
+    color: soonest < 4 ? '#ffd3a0' : '#ffe8cc',
+    glow: soonest < 4 ? `rgba(255,70,55,${pulse})` : 'rgba(38,8,22,0.95)',
     glowBlur: 16,
     letterSpacing: 2.2,
   });
