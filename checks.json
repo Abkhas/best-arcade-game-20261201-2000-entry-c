@@ -16,83 +16,83 @@
       "id": 2,
       "label": "source split into single-job modules and bundled",
       "pass": true,
-      "detail": "10 simulation modules + 8 render modules; dist/voidsling.js 138 KiB"
+      "detail": "10 simulation modules + 8 render modules; dist/voidsling.js 136 KiB"
     },
     {
       "id": 3,
       "label": "exactly four screenshots, each <= 256 KiB and within 1280/480 bounds",
       "pass": true,
-      "detail": "01-cover.jpg 1280x720 175.7 KiB · 02-pick.jpg 1280x720 138.2 KiB · 03-gameover.jpg 1280x720 120.7 KiB · 04-starfall.jpg 1280x720 175.8 KiB"
+      "detail": "01-cover.jpg 1280x720 180.3 KiB · 02-pick.jpg 1280x720 139.4 KiB · 03-gameover.jpg 1280x720 120.8 KiB · 04-heat.jpg 1280x720 167.2 KiB"
     },
     {
       "id": 4,
       "label": "cover render is byte-identical across two independent fixed-seed renders",
       "pass": true,
-      "detail": "raw 547be40ce25d58a7… · packed 69f81a37372d47c8…"
+      "detail": "raw 0c1816f4f5950d75… · packed 2c6acc52c3bbc58d…"
     },
     {
       "id": 5,
-      "label": "dossier + all four shots share WAVE 6 / 18,940 / 23 runs / 4 lives / 27 shards / 64% hull (all differ from v1)",
+      "label": "dossier + all four shots share WAVE 9 / 24,760 / 31 runs / 5 lives / 34 shards / 57% hull / 58% HEAT / x16 / 52s / boss 1 HP",
       "pass": true,
-      "detail": "wave 6 · score 18940 · best 21480 · runs 23 · lives 4 · shards 27 · hull 64%"
+      "detail": "wave 9 · score 24760 · best 28940 · runs 31 · lives 5 · shards 34 · hull 57% · heat 58% · x16 · timer 52s · maxChain 16 · boss 1"
     },
     {
       "id": 6,
-      "label": "six-line run ledger sums exactly to 18,940",
+      "label": "six-line run ledger sums exactly to 24,760",
       "pass": true,
-      "detail": "STAR SHARDS 6120 · SLINGSHOT CHAIN 4380 · WAVE CLEARS 2760 · ROCK BURSTS 2140 · ORBIT HARVESTS 1640 · BOSS DAMAGE 1900 = 18940"
+      "detail": "STAR SHARDS 7940 · SLINGSHOT CHAIN 6180 · WAVE CLEARS 3960 · ROCK BURSTS 2760 · ORBIT HARVESTS 2380 · BOSS DAMAGE 1540 = 24760"
     },
     {
       "id": 7,
-      "label": "nine named waves, boss state machine, x16 cap, cover rule, game-over lines, and the heat/vent interlock",
+      "label": "nine named waves, boss state machine, x16 cap, cover rule, game-over lines, and the DEEP HEAT interlock",
       "pass": true,
-      "detail": "DRIFT / SHOWER / THE KING / CROSSWIND / ROCK STORM / FLARE RUN / STARFALL / THE KING RETURNS / DAWN · PULL → SPIN → DEVOUR · max chain x16 · HEAT 0–100 ↔ VENT 6 shards"
+      "detail": "DRIFT / SHOWER / THE KING / CROSSWIND / ROCK STORM / FLARE RUN / STARFALL / THE KING RETURNS / DAWN · PULL → SPIN → DEVOUR · max chain x16 · HEAT 0–100 → OVERHEAT x1 / -15 HULL"
     },
     {
       "id": 8,
       "label": "all four screenshots rendered live from the game page at 1280×720",
       "pass": true,
-      "detail": "cover:1280x720 · pick:1280x720 · gameover:1280x720 · starfall:1280x720"
+      "detail": "cover:1280x720 · pick:1280x720 · gameover:1280x720 · heat:1280x720"
     }
   ],
   "screenshots": [
     {
       "file": "shots/01-cover.jpg",
-      "bytes": 179902,
-      "sha256": "69f81a37372d47c89bf693d7226425cfb8922caf5cf4249ddf1cdb86bbc24e03"
+      "bytes": 184673,
+      "sha256": "2c6acc52c3bbc58d0e3f662c7569be8d54fb0f3846beb5a6227579c3d14c8d1a"
     },
     {
       "file": "shots/02-pick.jpg",
-      "bytes": 141478,
-      "sha256": "d7afc6ad11e9483940ef52beb04f308cdb8a6bbdc9dc29eb72dc7323d39cdabf"
+      "bytes": 142724,
+      "sha256": "7d33632ec64cde4c0a2971959e07e0ec4dfbf97d1801bb3da62f684f77321519"
     },
     {
       "file": "shots/03-gameover.jpg",
-      "bytes": 123647,
-      "sha256": "00c46dfed0c8ddf4dd1ab17dcb44cbcc4eda0196ba5a36dd8bbc08b213ea8554"
+      "bytes": 123737,
+      "sha256": "422cc5f1f773e787eef65086640b2c23f494868c94caca710879d322c93ff9ff"
     },
     {
-      "file": "shots/04-starfall.jpg",
-      "bytes": 180041,
-      "sha256": "8eecb8e1e0bed6f52c51198358c4affb07f7ce51558d179ae52ec05c1aa88655"
+      "file": "shots/04-heat.jpg",
+      "bytes": 171197,
+      "sha256": "3e44e8fb931bec3ef22e72bb2ca02a323f9b4e45d7073f68c4d522f35fff1f1c"
     }
   ],
   "saveState": {
-    "wave": 6,
-    "waveName": "FLARE RUN",
-    "score": 18940,
-    "best": 21480,
-    "runs": 23,
-    "lives": 4,
-    "shards": 27,
-    "hull": 64,
+    "wave": 9,
+    "waveName": "DAWN",
+    "score": 24760,
+    "best": 28940,
+    "runs": 31,
+    "lives": 5,
+    "shards": 34,
+    "hull": 57,
     "hullMax": 100,
-    "multiplier": 8,
-    "heat": 74,
-    "waveTimer": 38,
+    "multiplier": 16,
+    "heat": 58,
+    "waveTimer": 52,
     "waveDuration": 60,
-    "bossHp": 2,
+    "bossHp": 1,
     "bossHpMax": 5,
-    "maxChain": 8
+    "maxChain": 16
   }
 }

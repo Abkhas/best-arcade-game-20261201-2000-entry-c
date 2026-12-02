@@ -1,7 +1,9 @@
 // Frozen, deterministic save states for the four screenshots.
-// Every shot shares WAVE 6 / 18,940 / x8 / HEAT 74% / HULL 64% / SHARDS 27 / LIVES 4.
+// Every shot shares WAVE 9 / DAWN / 24,760 / x16 / HEAT 58% / HULL 57% /
+// SHARDS 34 / LIVES 5 / BOSS 1 HP, all read straight from SAVE_STATE so the
+// dossier and the pixels can never drift apart.
 
-import { FIXED_SEED, VIEW } from './config';
+import { FIXED_SEED, SAVE_STATE, VIEW } from './config';
 import { createBoss } from './boss';
 import { createPlanetsForWave } from './planets';
 import { Rand } from './rng';
@@ -13,25 +15,14 @@ import {
   type Shard,
 } from './state';
 
-export type ShotKind = 'cover' | 'pick' | 'gameover' | 'starfall';
+export type ShotKind = 'cover' | 'pick' | 'gameover' | 'heat';
 
 export function buildStagedState(kind: ShotKind, seed = FIXED_SEED): GameState {
-  const state = createLiveGame(seed, 23, 21480);
+  const state = createLiveGame(seed, SAVE_STATE.runs, SAVE_STATE.best);
   syncSaveForScreenshot(state);
   state.staged = true;
   state.mode = 'playing';
-  state.wave = 6;
-  state.waveName = 'FLARE RUN';
-  state.waveTimer = 38;
-  state.waveDuration = 60;
-  state.hull = 64;
-  state.shards = 27;
-  state.lives = 4;
-  state.heat = 74;
-  state.multiplier = 8;
-  state.chainTimer = 3.4;
-  state.maxChain = 8;
-  state.planets = createPlanetsForWave(6, seed);
+  state.planets = createPlanetsForWave(SAVE_STATE.wave, seed);
   state.rocks = [];
   state.shardsOnField = [];
   state.sparks = [];
@@ -39,17 +30,18 @@ export function buildStagedState(kind: ShotKind, seed = FIXED_SEED): GameState {
   state.toasts = [];
   state.bursts = [];
   state.invuln = 0;
-  state.time = 14.2;
+  state.chainTimer = 3.8;
+  state.time = 18.4;
 
   const rand = new Rand(seed ^ 0x1894);
-  state.boss = createBoss(state, 'loom');
+  state.boss = createBoss(state, 'fight');
   if (state.boss) {
-    state.boss.hostile = false;
+    state.boss.hostile = true;
     state.boss.visible = true;
-    state.boss.hp = 2;
-    state.boss.maxHp = 5;
+    state.boss.hp = SAVE_STATE.bossHp;
+    state.boss.maxHp = SAVE_STATE.bossHpMax;
     state.boss.state = 'PULL';
-    state.boss.stateTime = 1.7;
+    state.boss.stateTime = 1.4;
     state.boss.stateDuration = 4.2;
     state.boss.ringAngle = 1.3;
     state.boss.pulse = 0;
@@ -82,8 +74,8 @@ export function buildStagedState(kind: ShotKind, seed = FIXED_SEED): GameState {
 
   if (kind === 'cover') {
     configureCover(state, rand);
-  } else if (kind === 'starfall') {
-    configureStarfall(state, rand);
+  } else if (kind === 'heat') {
+    configureHeat(state, rand);
   } else if (kind === 'pick') {
     configureBetweenWaves(state, rand);
   } else {
@@ -102,15 +94,15 @@ function configureCover(state: GameState, rand: Rand): void {
   state.comet.vx = Math.cos(angle) * 520;
   state.comet.vy = Math.sin(angle) * 520;
   state.comet.trail = makeTrail(head, angle, 34, 8.6);
-  state.multiplier = 8;
-  state.heat = 74;
 
   if (state.boss) {
     state.boss.x = 640;
     state.boss.y = 112;
     state.boss.r = 46;
+    state.boss.hostile = true;
     state.boss.state = 'PULL';
-    state.boss.stateTime = 1.7;
+    state.boss.stateTime = 1.1;
+    state.boss.stateDuration = 4.2;
   }
 
   state.shardsOnField = scatterShards(rand, 56, [
@@ -149,81 +141,108 @@ function configureCover(state: GameState, rand: Rand): void {
   });
 }
 
-function configureStarfall(state: GameState, rand: Rand): void {
-  state.time = 21.6;
-  const angle = -0.42;
-  const head = { x: 724, y: 404 };
+/**
+ * The HEAT moment: EMBER has just whipped around ORIN-4's gravity ring and the
+ * tail is still bent along the planet's right side. One flare is charging, the
+ * King is down to its last HP, and the HUD reads the authored 58% / x16.
+ */
+function configureHeat(state: GameState, rand: Rand): void {
+  state.time = 18.4;
+  const head = { x: 306, y: 218 };
+  const angle = -2.3;
   state.comet.x = head.x;
   state.comet.y = head.y;
   state.comet.angle = angle;
-  state.comet.vx = Math.cos(angle) * 560;
-  state.comet.vy = Math.sin(angle) * 560;
-  state.comet.trail = makeTrail(head, angle, 30, 7.4);
-  state.multiplier = 8;
+  state.comet.vx = Math.cos(angle) * 610;
+  state.comet.vy = Math.sin(angle) * 610;
+  state.comet.trail = arcTrail(
+    [
+      { x: 306, y: 218 },
+      { x: 340, y: 248 },
+      { x: 370, y: 282 },
+      { x: 378, y: 314 },
+      { x: 380, y: 348 },
+      { x: 372, y: 380 },
+      { x: 352, y: 408 },
+      { x: 322, y: 428 },
+      { x: 286, y: 438 },
+      { x: 246, y: 436 },
+      { x: 208, y: 422 },
+      { x: 176, y: 400 },
+      { x: 150, y: 374 },
+    ],
+    40,
+  );
 
   if (state.boss) {
-    state.boss.visible = false;
+    state.boss.x = 640;
+    state.boss.y = 118;
+    state.boss.r = 50;
+    state.boss.hostile = true;
+    state.boss.hp = SAVE_STATE.bossHp;
+    state.boss.maxHp = SAVE_STATE.bossHpMax;
+    state.boss.state = 'PULL';
+    state.boss.stateTime = 1.6;
+    state.boss.stateDuration = 4.2;
   }
 
-  state.shardsOnField = [];
-  for (let i = 0; i < 92; i++) {
-    const x = rand.range(40, VIEW.width - 40);
-    const y = rand.range(-30, VIEW.height + 10);
-    const near = Math.hypot(x - 700, y - 330);
-    if (near < 120) continue;
-    const shard: Shard = {
-      x,
-      y,
-      vx: rand.range(-16, 12),
-      vy: rand.range(60, 190),
-      phase: rand.range(0, Math.PI * 2),
-      size: rand.range(3.4, 8.4),
-      value: 1,
-      magnet: false,
-      age: 0,
-    };
-    state.shardsOnField.push(shard);
-  }
-  for (let i = 0; i < 22; i++) {
-    const x = 690 + rand.range(-160, 160);
-    const y = 330 + rand.range(-120, 120);
-    state.shardsOnField.push({
-      x,
-      y,
-      vx: rand.range(-30, 30),
-      vy: rand.range(20, 120),
-      phase: rand.range(0, Math.PI * 2),
-      size: rand.range(5, 9),
-      value: 1,
-      magnet: false,
-      age: 0,
-    });
-  }
-
-  state.rocks = [
-    makeRock(rand, 1190, 620, 16),
-    makeRock(rand, 180, 190, 18),
-    makeRock(rand, 1150, 190, 13),
-    makeRock(rand, 430, 620, 14),
+  state.flares = [
+    {
+      x: 1186,
+      y: 580,
+      angle: Math.PI / 2,
+      countdown: 4,
+      total: 8,
+      phase: 'charging',
+      radius: 0,
+      seed: 4417,
+      side: 'right',
+    },
   ];
 
-  state.flares[0].countdown = 6;
-  state.flares[0].total = 8;
-  state.flares[0].x = 1146;
-  state.flares[0].y = 566;
+  state.shardsOnField = scatterShards(rand, 28, [
+    { x: 470, y: 292, radius: 110 },
+    { x: 430, y: 470, radius: 100 },
+    { x: 176, y: 246, radius: 70 },
+  ]);
+  addShardAt(state, 348, 272, 7.2);
+  addShardAt(state, 416, 338, 8.1);
+  addShardAt(state, 392, 396, 6.6);
+  addShardAt(state, 206, 356, 7.8);
 
-  state.sparks = Array.from({ length: 34 }, () => {
+  state.rocks = [
+    makeRock(rand, 1072, 216, 20),
+    makeRock(rand, 1200, 508, 16),
+    makeRock(rand, 862, 602, 15),
+    makeRock(rand, 226, 596, 14),
+  ];
+
+  state.floats = [
+    {
+      x: 344,
+      y: 190,
+      vy: -18,
+      text: '+17 HEAT',
+      age: 0.12,
+      life: 0.95,
+      size: 18,
+      color: '#ffcf9a',
+      glow: 'rgba(255,80,60,0.95)',
+    },
+  ];
+
+  state.sparks = Array.from({ length: 30 }, () => {
     const a = rand.range(0, Math.PI * 2);
-    const r = rand.range(20, 160);
+    const r = rand.range(18, 96);
     return {
-      x: 706 + Math.cos(a) * r,
-      y: 388 + Math.sin(a) * r,
-      vx: Math.cos(a) * rand.range(10, 80),
-      vy: Math.sin(a) * rand.range(10, 80),
+      x: 322 + Math.cos(a) * r,
+      y: 246 + Math.sin(a) * r,
+      vx: Math.cos(a) * rand.range(10, 70),
+      vy: Math.sin(a) * rand.range(10, 70),
       age: rand.range(0, 0.4),
       life: rand.range(0.4, 0.9),
-      size: rand.range(0.8, 2.6),
-      hue: rand.pick([30, 44, 350, 20]),
+      size: rand.range(0.8, 2.5),
+      hue: rand.pick([28, 40, 348, 16]),
     };
   });
 }
@@ -260,10 +279,11 @@ function configureGameOver(state: GameState, rand: Rand): void {
   state.deathReason = 'SOLAR FLARE — THE CORONA CAUGHT EMBER';
   state.bossSlain = true;
   state.bossSlainName = 'THE VOID KING';
-  state.maxChain = 8;
+  state.maxChain = SAVE_STATE.maxChain;
   state.comet.trail = [];
   state.comet.alive = false;
   state.boss = null;
+  state.floats = [];
   state.flares = [
     {
       x: 1120,
@@ -303,6 +323,33 @@ function makeTrail(
       x: head.x - Math.cos(angle) * d + nx * bend,
       y: head.y - Math.sin(angle) * d + ny * bend,
       age: i * 0.018,
+    });
+  }
+  return trail;
+}
+
+/** Evenly resamples a hand-drawn spine so the comet tail keeps an unbroken arc. */
+function arcTrail(
+  spine: { x: number; y: number }[],
+  count: number,
+): { x: number; y: number; age: number }[] {
+  const lengths: number[] = [0];
+  let total = 0;
+  for (let i = 1; i < spine.length; i++) {
+    total += Math.hypot(spine[i].x - spine[i - 1].x, spine[i].y - spine[i - 1].y);
+    lengths.push(total);
+  }
+  const trail: { x: number; y: number; age: number }[] = [];
+  let seg = 0;
+  for (let i = 0; i < count; i++) {
+    const target = (i / (count - 1)) * total;
+    while (seg < lengths.length - 2 && lengths[seg + 1] < target) seg += 1;
+    const span = lengths[seg + 1] - lengths[seg] || 1;
+    const t = Math.max(0, Math.min(1, (target - lengths[seg]) / span));
+    trail.push({
+      x: spine[seg].x + (spine[seg + 1].x - spine[seg].x) * t,
+      y: spine[seg].y + (spine[seg + 1].y - spine[seg].y) * t,
+      age: i * 0.014,
     });
   }
   return trail;

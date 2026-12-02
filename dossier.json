@@ -8,7 +8,7 @@
     "fly": "Arrow keys / WASD — thrust and steer",
     "burst": "B — spend 10 shards to clear void rocks in a radius",
     "orbitLock": "O — spend 5 shards to lock orbit and bank 20 shards for the next wave",
-    "vent": "V — spend 6 shards to vent 45 core heat before IGNITION",
+    "shards": "Each shard vents 4 HEAT, scores with the multiplier, and repairs 0.7 hull",
     "restart": "R — instant restart",
     "choose": "1 / 2 / 3 — take an upgrade between waves"
   },
@@ -16,16 +16,16 @@
     "slingshot": "Gravity rings accelerate EMBER along its heading; chain multiplier (max x16) rides the tail.",
     "hull": "Fourth vital. Shards repair hull; rocks, flares, and boss debris damage it.",
     "heat": {
-      "resource": "EMBER HEAT 0–100. Every sling pass adds heat; passing wide cools it 7.5/s.",
-      "payoff": "Heat scales sling and shard score from +0% to +75%. Aggression funds the run.",
-      "risk": "At 100% the core IGNITES: -22 hull and a ring of 8 void rocks pulled inward.",
-      "interlock": "VENT costs 6 shards — the same shards BURST and ORBIT LOCK need. Safety spends the currency that keeps you alive; greed spends hull."
+      "resource": "EMBER HEAT 0–100. A sling pass adds 6–17 HEAT; from wave 6 the core also creeps +1.6/s.",
+      "payoff": "Heat scales every sling and shard score from +0% to +75% at the top of the gauge.",
+      "risk": "At 100% the core OVERHEATS: multiplier collapses to x1, hull -15, HEAT resets to 40. The multiplier decays without a fresh chain.",
+      "interlock": "Shards are the vent: each shard dumps 4 HEAT while it scores, repairs 0.7 hull, and feeds BURST 10 / ORBIT LOCK 5."
     },
     "burst": "Spends 10 shards, clears rocks in 210px, cracks the Void King event horizon.",
     "orbitLock": "Spends 5 shards, invulnerable orbit for 2.4s, harvests 20 shards next wave.",
     "boss": {
       "name": "THE VOID KING",
-      "hp": "2/5 in the event-horizon ring",
+      "hp": "1/5 in the event-horizon ring",
       "states": [
         "PULL",
         "SPIN",
@@ -49,46 +49,46 @@
   "scoreBreakdown": [
     {
       "label": "STAR SHARDS",
-      "value": 6120
+      "value": 7940
     },
     {
       "label": "SLINGSHOT CHAIN",
-      "value": 4380
+      "value": 6180
     },
     {
       "label": "WAVE CLEARS",
-      "value": 2760
+      "value": 3960
     },
     {
       "label": "ROCK BURSTS",
-      "value": 2140
+      "value": 2760
     },
     {
       "label": "ORBIT HARVESTS",
-      "value": 1640
+      "value": 2380
     },
     {
       "label": "BOSS DAMAGE",
-      "value": 1900
+      "value": 1540
     }
   ],
   "saveState": {
-    "wave": 6,
-    "waveName": "FLARE RUN",
-    "score": 18940,
-    "best": 21480,
-    "runs": 23,
-    "lives": 4,
-    "shards": 27,
-    "hull": 64,
+    "wave": 9,
+    "waveName": "DAWN",
+    "score": 24760,
+    "best": 28940,
+    "runs": 31,
+    "lives": 5,
+    "shards": 34,
+    "hull": 57,
     "hullMax": 100,
-    "multiplier": 8,
-    "heat": 74,
-    "waveTimer": 38,
+    "multiplier": 16,
+    "heat": 58,
+    "waveTimer": 52,
     "waveDuration": 60,
-    "bossHp": 2,
+    "bossHp": 1,
     "bossHpMax": 5,
-    "maxChain": 8
+    "maxChain": 16
   },
   "screenshots": [
     {
@@ -96,26 +96,26 @@
       "label": "cover",
       "width": 1280,
       "height": 720,
-      "bytes": 179902,
-      "sha256": "69f81a37372d47c89bf693d7226425cfb8922caf5cf4249ddf1cdb86bbc24e03",
-      "note": "Live play moment, wave 6. EMBER mid-slingshot off VESPER, x8 on the tail, THE VOID KING in its own top band, EMBER HEAT 74% vent-ready, flare at the side.",
+      "bytes": 184673,
+      "sha256": "2c6acc52c3bbc58d0e3f662c7569be8d54fb0f3846beb5a6227579c3d14c8d1a",
+      "note": "Live play moment, wave 9 DAWN. EMBER mid-slingshot off ORIN-4, x16 on the tail, THE VOID KING in its own top band, EMBER HEAT 58%, flare at the side.",
       "saveState": {
-        "wave": 6,
-        "waveName": "FLARE RUN",
-        "score": 18940,
-        "best": 21480,
-        "runs": 23,
-        "lives": 4,
-        "shards": 27,
-        "hull": 64,
+        "wave": 9,
+        "waveName": "DAWN",
+        "score": 24760,
+        "best": 28940,
+        "runs": 31,
+        "lives": 5,
+        "shards": 34,
+        "hull": 57,
         "hullMax": 100,
-        "multiplier": 8,
-        "heat": 74,
-        "waveTimer": 38,
+        "multiplier": 16,
+        "heat": 58,
+        "waveTimer": 52,
         "waveDuration": 60,
-        "bossHp": 2,
+        "bossHp": 1,
         "bossHpMax": 5,
-        "maxChain": 8
+        "maxChain": 16
       }
     },
     {
@@ -123,26 +123,26 @@
       "label": "pick",
       "width": 1280,
       "height": 720,
-      "bytes": 141478,
-      "sha256": "d7afc6ad11e9483940ef52beb04f308cdb8a6bbdc9dc29eb72dc7323d39cdabf",
+      "bytes": 142724,
+      "sha256": "7d33632ec64cde4c0a2971959e07e0ec4dfbf97d1801bb3da62f684f77321519",
       "note": "Between waves. Pick one of three: WIDER SLINGSHOT / +1 BURST / STRONGER HULL.",
       "saveState": {
-        "wave": 6,
-        "waveName": "FLARE RUN",
-        "score": 18940,
-        "best": 21480,
-        "runs": 23,
-        "lives": 4,
-        "shards": 27,
-        "hull": 64,
+        "wave": 9,
+        "waveName": "DAWN",
+        "score": 24760,
+        "best": 28940,
+        "runs": 31,
+        "lives": 5,
+        "shards": 34,
+        "hull": 57,
         "hullMax": 100,
-        "multiplier": 8,
-        "heat": 74,
-        "waveTimer": 38,
+        "multiplier": 16,
+        "heat": 58,
+        "waveTimer": 52,
         "waveDuration": 60,
-        "bossHp": 2,
+        "bossHp": 1,
         "bossHpMax": 5,
-        "maxChain": 8
+        "maxChain": 16
       }
     },
     {
@@ -150,53 +150,53 @@
       "label": "gameover",
       "width": 1280,
       "height": 720,
-      "bytes": 123647,
-      "sha256": "00c46dfed0c8ddf4dd1ab17dcb44cbcc4eda0196ba5a36dd8bbc08b213ea8554",
-      "note": "Final score 18,940 with the six-line run ledger, boss slain, max chain x8, instant restart.",
+      "bytes": 123737,
+      "sha256": "422cc5f1f773e787eef65086640b2c23f494868c94caca710879d322c93ff9ff",
+      "note": "Final score 24,760 with the six-line run ledger, boss slain, max chain x16, instant restart.",
       "saveState": {
-        "wave": 6,
-        "waveName": "FLARE RUN",
-        "score": 18940,
-        "best": 21480,
-        "runs": 23,
-        "lives": 4,
-        "shards": 27,
-        "hull": 64,
+        "wave": 9,
+        "waveName": "DAWN",
+        "score": 24760,
+        "best": 28940,
+        "runs": 31,
+        "lives": 5,
+        "shards": 34,
+        "hull": 57,
         "hullMax": 100,
-        "multiplier": 8,
-        "heat": 74,
-        "waveTimer": 38,
+        "multiplier": 16,
+        "heat": 58,
+        "waveTimer": 52,
         "waveDuration": 60,
-        "bossHp": 2,
+        "bossHp": 1,
         "bossHpMax": 5,
-        "maxChain": 8
+        "maxChain": 16
       }
     },
     {
-      "file": "shots/04-starfall.jpg",
-      "label": "starfall",
+      "file": "shots/04-heat.jpg",
+      "label": "heat",
       "width": 1280,
       "height": 720,
-      "bytes": 180041,
-      "sha256": "8eecb8e1e0bed6f52c51198358c4affb07f7ce51558d179ae52ec05c1aa88655",
-      "note": "STARFALL lighting the FLARE RUN field — shard cascade across the whole screen.",
+      "bytes": 171197,
+      "sha256": "3e44e8fb931bec3ef22e72bb2ca02a323f9b4e45d7073f68c4d522f35fff1f1c",
+      "note": "The HEAT moment: EMBER whips around ORIN-4 with the tail bent down its right side, one flare charging, the King at 1/5, and HEAT 58% / x16 in the HUD.",
       "saveState": {
-        "wave": 6,
-        "waveName": "FLARE RUN",
-        "score": 18940,
-        "best": 21480,
-        "runs": 23,
-        "lives": 4,
-        "shards": 27,
-        "hull": 64,
+        "wave": 9,
+        "waveName": "DAWN",
+        "score": 24760,
+        "best": 28940,
+        "runs": 31,
+        "lives": 5,
+        "shards": 34,
+        "hull": 57,
         "hullMax": 100,
-        "multiplier": 8,
-        "heat": 74,
-        "waveTimer": 38,
+        "multiplier": 16,
+        "heat": 58,
+        "waveTimer": 52,
         "waveDuration": 60,
-        "bossHp": 2,
+        "bossHp": 1,
         "bossHpMax": 5,
-        "maxChain": 8
+        "maxChain": 16
       }
     }
   ],
@@ -208,12 +208,12 @@
       "rawIdentical": true,
       "packedIdentical": true,
       "rawHashes": [
-        "547be40ce25d58a7949efa3afe2b1e9bc8ebe66036ad4c0e34d9c8f2b8c49d3b",
-        "547be40ce25d58a7949efa3afe2b1e9bc8ebe66036ad4c0e34d9c8f2b8c49d3b"
+        "0c1816f4f5950d7582f25aae0b1201c6ffb4348c69ea94bbc71effdd0faca1d1",
+        "0c1816f4f5950d7582f25aae0b1201c6ffb4348c69ea94bbc71effdd0faca1d1"
       ],
       "packedHashes": [
-        "69f81a37372d47c89bf693d7226425cfb8922caf5cf4249ddf1cdb86bbc24e03",
-        "69f81a37372d47c89bf693d7226425cfb8922caf5cf4249ddf1cdb86bbc24e03"
+        "2c6acc52c3bbc58d0e3f662c7569be8d54fb0f3846beb5a6227579c3d14c8d1a",
+        "2c6acc52c3bbc58d0e3f662c7569be8d54fb0f3846beb5a6227579c3d14c8d1a"
       ]
     }
   }

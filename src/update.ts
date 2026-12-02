@@ -31,13 +31,11 @@ import type { InputFrame } from './input';
 
 let burstCooldown = 0;
 let orbitCooldown = 0;
-let ventCooldown = 0;
 
 export function stepGame(state: GameState, dt: number, input: InputFrame): void {
   state.time += dt;
   burstCooldown = Math.max(0, burstCooldown - dt);
   orbitCooldown = Math.max(0, orbitCooldown - dt);
-  ventCooldown = Math.max(0, ventCooldown - dt);
   state.shake = Math.max(0, state.shake - dt * 30);
   state.flash = Math.max(0, state.flash - dt * 2.4);
   state.hitFlash = Math.max(0, state.hitFlash - dt * 3.2);
@@ -57,14 +55,19 @@ export function stepGame(state: GameState, dt: number, input: InputFrame): void 
     if (state.mode !== 'playing') continue;
     if (action === 'burst') doBurst(state);
     if (action === 'orbit') doOrbitLock(state);
-    if (action === 'vent') doVent(state);
   }
 
   if (state.mode !== 'playing') return;
 
-  // The core sheds heat when EMBER is not skimming. Safe flying is free but
-  // cold: no score bonus, no fast chain.
-  state.heat = Math.max(0, state.heat - HEAT.cool * dt);
+  // DEEPER HEAT: from wave 6 the field itself is hot. Waiting is not a way to
+  // cool down — heat climbs on its own, so shards are the only vent you have.
+  if (state.wave >= HEAT.ambientFromWave) {
+    state.heat = Math.min(HEAT.max, state.heat + HEAT.ambient * dt);
+  }
+  if (state.heat >= HEAT.max) {
+    overheat(state);
+    if (state.mode !== 'playing') return;
+  }
 
   simulateComet(state, dt, input);
   if (state.mode !== 'playing') return;
@@ -151,11 +154,12 @@ function simulateComet(state: GameState, dt: number, input: InputFrame): void {
       state.multiplier *
       heatScoreFactor(state);
     addScore(state, gained);
+    // Skimming a planet costs heat: 6 at a wide pass, 17 on a shave.
     state.heat = Math.min(
       HEAT.max,
-      state.heat + HEAT.slingGain * (0.55 + sling.closeness * (HEAT.closenessGain / HEAT.slingGain)),
+      state.heat + HEAT.slingMin + sling.closeness * (HEAT.slingMax - HEAT.slingMin),
     );
-    if (state.heat >= HEAT.max) igniteCore(state);
+    if (state.heat >= HEAT.max) overheat(state);
     state.stats.sling += gained;
     state.slingFlash = { age: 0, x: c.x, y: c.y, multiplier: state.multiplier };
     sparkBurst(state, c.x, c.y, 26, 34, 190);
@@ -229,6 +233,9 @@ function collectShard(state: GameState, shard: { x: number; y: number; value: nu
   const earned = Math.round(value * state.multiplier * heatScoreFactor(state));
   addScore(state, earned);
   state.shards += 1;
+  // Eating a shard vents 4 HEAT — cooling is paid for in the same currency
+  // that buys BURST and ORBIT LOCK.
+  state.heat = Math.max(0, state.heat - HEAT.ventPerShard);
   state.stats.shards += earned;
   state.hull = Math.min(state.hullMax, state.hull + HULL.shardRepair);
   state.shardsOnField = state.shardsOnField.filter((s) => s !== shard);
@@ -469,65 +476,23 @@ function doOrbitLock(state: GameState): void {
 }
 
 /**
- * Heat hit 100: the core fires on its own. EMBER takes hull damage and the
- * blast drags a ring of void rocks inward. This is the aggressive-run tax.
+ * HEAT 100 = OVERHEAT. The core blows its reserve: multiplier collapses to x1,
+ * the hull takes 15, and HEAT falls back to 40. You keep flying, but the chain
+ * you built is gone — that is the real cost of a greedy run.
  */
-function igniteCore(state: GameState): void {
-  state.heat = HEAT.igniteReset;
-  state.hull -= HEAT.igniteDamage;
+function overheat(state: GameState): void {
+  state.heat = HEAT.overheatReset;
+  state.hull -= HEAT.overheatHull;
+  state.multiplier = 1;
   state.hitFlash = 1;
   state.flash = Math.max(state.flash, 0.42);
   state.shake = Math.max(state.shake, 15);
   sparkBurst(state, state.comet.x, state.comet.y, 54, 12, 250);
-  toast(state, `CORE IGNITION · HULL -${HEAT.igniteDamage} · VOID ROCKS PULLED IN`, 'rose');
-  for (let i = 0; i < HEAT.igniteRocks; i++) {
-    const a = state.rand.range(0, Math.PI * 2);
-    const dist = state.rand.range(150, 270);
-    const speed = state.rand.range(55, 115);
-    state.rocks.push({
-      x: state.comet.x + Math.cos(a) * dist,
-      y: state.comet.y + Math.sin(a) * dist,
-      vx: -Math.cos(a) * speed,
-      vy: -Math.sin(a) * speed,
-      r: state.rand.range(12, 20),
-      rot: state.rand.range(0, Math.PI * 2),
-      spin: state.rand.range(-0.5, 0.5),
-      seed: state.rand.int(1, 0x7fffffff),
-      kind: 'void',
-      life: 9,
-    });
-  }
+  toast(state, `OVERHEAT · x1 · HULL -${HEAT.overheatHull} · HEAT ${HEAT.overheatReset}`, 'rose');
   if (state.hull <= 0) {
     state.hull = 0;
-    killComet(state, 'CORE IGNITION — EMBER BURNED OUT');
+    killComet(state, 'OVERHEAT — EMBER BURNED OUT');
   }
-}
-
-/** VENT: pay shards to dump heat before ignition. Shards are also BURST and ORBIT fuel. */
-function doVent(state: GameState): void {
-  if (ventCooldown > 0 || state.mode !== 'playing') return;
-  if (state.heat < 12) {
-    toast(state, 'CORE ALREADY COOL', 'jade');
-    return;
-  }
-  if (state.shards < HEAT.ventCost) {
-    toast(state, `NEED ${HEAT.ventCost} SHARDS TO VENT — FLY WIDE TO COOL`, 'rose');
-    return;
-  }
-  state.shards -= HEAT.ventCost;
-  state.heat = Math.max(0, state.heat - HEAT.ventDrop);
-  ventCooldown = 0.45;
-  sparkBurst(state, state.comet.x, state.comet.y, 20, 180, 120);
-  floatText(
-    state,
-    state.comet.x,
-    state.comet.y - 30,
-    'HEAT VENTED',
-    '#a8e2ff',
-    'rgba(80,170,255,0.85)',
-    15,
-  );
-  toast(state, `HEAT VENTED · -${HEAT.ventCost} SHARDS · ${Math.round(state.heat)}%`, 'jade');
 }
 
 function updateTimers(state: GameState, dt: number): void {
@@ -635,7 +600,6 @@ export function restartRun(state: GameState): void {
   Object.assign(state, fresh);
   burstCooldown = 0;
   orbitCooldown = 0;
-  ventCooldown = 0;
   beginWave(state, 1);
 }
 
@@ -649,4 +613,4 @@ export function debugOrbitAround(state: GameState, planet: Planet): void {
   };
 }
 
-export const __updateInternals = { burstCooldown, orbitCooldown, ventCooldown };
+export const __updateInternals = { burstCooldown, orbitCooldown };

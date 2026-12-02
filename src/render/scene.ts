@@ -21,14 +21,13 @@ import {
   drawCoverOverlay,
   drawGameOverScreen,
   drawPickScreen,
-  drawStarfallSky,
   drawVictoryScreen,
 } from './screens';
-import { drawText, gildedGradient, overlayGrain, screenVignette, softPool } from './brush';
+import { drawText, overlayGrain, screenVignette, softPool } from './brush';
 
 export interface SceneOptions {
   cover?: boolean;
-  starfall?: boolean;
+  heat?: boolean;
   frozen?: boolean;
 }
 
@@ -45,10 +44,8 @@ export function renderScene(
   ctx.save();
   ctx.translate(shakeX, shakeY);
 
-  const backdrop = backdropFor(state.seed, opts.starfall ? 1 : 0.92);
+  const backdrop = backdropFor(state.seed, 0.92);
   ctx.drawImage(backdrop, -12, -12, VIEW.width + 24, VIEW.height + 24);
-
-  if (opts.starfall) drawStarfallSky(ctx);
 
   // World light pools beneath the actors.
   softPool(ctx, 300, 470, 320, 'rgba(255,150,80,0.12)', 'rgba(255,80,70,0.04)');
@@ -104,10 +101,6 @@ export function renderScene(
     drawCoverOverlay(ctx, state);
   }
 
-  if (opts.starfall) {
-    drawStarfallBanner(ctx);
-  }
-
   // Grain and warmth over the whole field, then a gentle vignette.
   overlayGrain(ctx, state.seed ^ 0x2f1, 0.035, VIEW.width, VIEW.height);
   screenVignette(ctx, VIEW.width, VIEW.height, 0.85);
@@ -124,24 +117,6 @@ export function renderScene(
     ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   }
 
-  ctx.restore();
-}
-
-function drawStarfallBanner(ctx: CanvasRenderingContext2D): void {
-  // Mid-field zone (y 250–330). Keeps clear of the score/wave/heat column,
-  // which owns y 30–240 on the right and y 30–200 on the left.
-  ctx.save();
-  ctx.globalAlpha = 0.8;
-  drawText(ctx, 'STARFALL', 640, 300, {
-    size: 52,
-    weight: 700,
-    font: 'Georgia, "Palatino Linotype", serif',
-    align: 'center',
-    color: gildedGradient(ctx, 340, 300, 600, 64),
-    glow: 'rgba(255,120,40,0.95)',
-    glowBlur: 34,
-    letterSpacing: 14,
-  });
   ctx.restore();
 }
 

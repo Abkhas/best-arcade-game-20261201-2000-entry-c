@@ -232,7 +232,7 @@ async function main() {
       { name: '01-cover.jpg', raw: coverA, label: 'cover' },
       { name: '02-pick.jpg', raw: await renderShot(cdp, 'pick'), label: 'pick' },
       { name: '03-gameover.jpg', raw: await renderShot(cdp, 'gameover'), label: 'gameover' },
-      { name: '04-starfall.jpg', raw: await renderShot(cdp, 'starfall'), label: 'starfall' },
+      { name: '04-heat.jpg', raw: await renderShot(cdp, 'heat'), label: 'heat' },
     ];
     const manifest = {
       renderedBy: 'headless Chrome via DevTools Protocol, live game canvas',

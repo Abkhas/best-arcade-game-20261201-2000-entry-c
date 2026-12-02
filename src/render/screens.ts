@@ -62,7 +62,7 @@ export function drawCoverOverlay(ctx: CanvasRenderingContext2D, state: GameState
   ctx.save();
   ctx.translate(800, 506);
   ctx.rotate(-0.17);
-  drawText(ctx, 'x8', 4, 6, {
+  drawText(ctx, `x${state.multiplier}`, 4, 6, {
     size: 96,
     weight: 700,
     italic: true,
@@ -71,7 +71,7 @@ export function drawCoverOverlay(ctx: CanvasRenderingContext2D, state: GameState
     color: 'rgba(42,8,22,0.62)',
     letterSpacing: -4,
   });
-  drawText(ctx, 'x8', 0, 0, {
+  drawText(ctx, `x${state.multiplier}`, 0, 0, {
     size: 100,
     weight: 700,
     italic: true,
@@ -103,49 +103,6 @@ export function drawCoverOverlay(ctx: CanvasRenderingContext2D, state: GameState
   ctx.stroke();
   ctx.restore();
 
-}
-
-export function drawStarfallSky(ctx: CanvasRenderingContext2D): void {
-  // The brightest moment: the sky itself is tearing into falling light.
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(860, 180, 10, 860, 180, 520);
-  g.addColorStop(0, 'rgba(255,252,232,0.55)');
-  g.addColorStop(0.18, 'rgba(255,224,152,0.28)');
-  g.addColorStop(0.55, 'rgba(255,132,90,0.1)');
-  g.addColorStop(1, 'rgba(255,80,110,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(300, -100, 1100, 900);
-  for (let i = 0; i < 26; i++) {
-    const angle = (i / 26) * Math.PI * 2;
-    ctx.strokeStyle = `rgba(255,${180 + (i % 4) * 15},${110 + (i % 3) * 20},0.12)`;
-    ctx.lineWidth = 1 + (i % 3);
-    ctx.beginPath();
-    ctx.moveTo(860 + Math.cos(angle) * 40, 180 + Math.sin(angle) * 24);
-    ctx.lineTo(860 + Math.cos(angle) * (260 + (i % 5) * 60), 180 + Math.sin(angle) * (150 + (i % 4) * 40));
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // Falling shard streaks.
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 34; i++) {
-    const x = (i * 137.5 + 60) % 1220;
-    const y = (i * 91 + 40) % 560;
-    const len = 40 + (i % 7) * 22;
-    const grad = ctx.createLinearGradient(x, y, x - 70, y + len);
-    grad.addColorStop(0, 'rgba(255,246,210,0.5)');
-    grad.addColorStop(0.5, 'rgba(255,190,100,0.24)');
-    grad.addColorStop(1, 'rgba(255,110,90,0)');
-    ctx.strokeStyle = grad;
-    ctx.lineWidth = 1 + (i % 3) * 0.7;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x - 70, y + len);
-    ctx.stroke();
-  }
-  ctx.restore();
 }
 
 export function drawPickScreen(ctx: CanvasRenderingContext2D, state: GameState): void {
@@ -239,7 +196,7 @@ export function drawPickScreen(ctx: CanvasRenderingContext2D, state: GameState):
       font: '"Trebuchet MS", sans-serif',
     });
     drawText(ctx, `PRESS ${index + 1}`, x + cardW / 2, y + cardH - 18, {
-      size: 8.5,
+      size: 10,
       weight: 700,
       align: 'center',
       color: 'rgba(255,214,150,0.6)',
@@ -247,7 +204,7 @@ export function drawPickScreen(ctx: CanvasRenderingContext2D, state: GameState):
     });
   });
 
-  drawText(ctx, '1 / 2 / 3  —  TAKE ONE  ·  B BURST 10  ·  O ORBIT 5  ·  V VENT 6 SHARDS — HEAT PAYS', 640, 566, {
+  drawText(ctx, '1 / 2 / 3  —  TAKE ONE  ·  B BURST 10  ·  O ORBIT 5  ·  SHARDS VENT 4 HEAT', 640, 566, {
     size: 10,
     weight: 700,
     align: 'center',
@@ -287,7 +244,7 @@ export function drawGameOverScreen(ctx: CanvasRenderingContext2D, state: GameSta
   });
 
   drawText(ctx, 'DEATH BY', 102, 314, {
-    size: 8.5,
+    size: 10,
     weight: 700,
     color: 'rgba(255,170,140,0.75)',
     letterSpacing: 5,
@@ -414,7 +371,7 @@ export function drawGameOverScreen(ctx: CanvasRenderingContext2D, state: GameSta
     letterSpacing: 1,
   });
   drawText(ctx, 'SECTOR ORIN · THE LAST DAWN', lx, 546, {
-    size: 8,
+    size: 10,
     weight: 700,
     color: 'rgba(255,222,178,0.52)',
     glow: 'rgba(40,10,20,0.9)',
