@@ -2,7 +2,7 @@
 [![rank](https://make.fun/badge/best-arcade-game-20261201-2000/Abkhas/best-arcade-game-20261201-2000-entry-c/rank.svg)](https://make.fun/competitions/best-arcade-game-20261201-2000)
 [![reward](https://make.fun/badge/best-arcade-game-20261201-2000/Abkhas/best-arcade-game-20261201-2000-entry-c/reward.svg)](https://make.fun/competitions/best-arcade-game-20261201-2000)
 
-# VOIDSLING v1.1
+# VOIDSLING v3
 
 **SLINGSHOT THE PLANETS — THE CLOSER, THE FASTER. EAT THE SHARDS. DON'T TOUCH THE DARK.**
 
@@ -10,21 +10,20 @@ You pilot the comet **EMBER** through a collapsing star system. Skim a planet's 
 
 ## The second system: EMBER HEAT
 
-Heat is the counterweight to the slingshot, not another upgrade:
+Heat is the counterweight to the slingshot, not another upgrade. The HUD bar always shows its numeric percentage:
 
-- **Every sling pass adds heat.** A close pass adds more. Heat scales all sling and shard score from **+0% to +75%**.
-- **At 100% the core IGNITES** — 22 hull burned and a ring of 8 void rocks dragged inward.
-- **V vents 45 heat for 6 shards.** Those are the same shards **BURST** (10) and **ORBIT LOCK** (5) need.
-- **Flying wide cools 7.5 heat/s for free** — but a cold core earns no bonus and the multiplier dies.
+- **Every sling pass adds 6–17 HEAT.** A closer pass adds more, and from wave 6 the core creeps **+1.6/s** on its own.
+- **HEAT scales all sling and shard score from +0% to +75%.** The bar marks the 78% warning notch.
+- **At 100% the core OVERHEATS** — the multiplier collapses to **x1**, hull takes **-15**, HEAT drops to **40**. The multiplier also decays unless a fresh chain keeps it alive.
+- **Shards are the vent.** Each shard dumps **4 HEAT** while it scores with the multiplier, repairs **0.7 hull**, and feeds **BURST** (10) / **ORBIT LOCK** (5).
 
-Safe play costs score. Greedy play costs hull and rocks. The shard decision is the whole game: spend them on safety, or bank them and keep the core hot.
+Safe play costs score. Greedy play costs hull. The shard decision is the whole game: eat them to cool and repair, or bank them and keep the core hot for the multiplier.
 
 ## Controls
 
 - **Arrows / WASD** — thrust and steer
 - **B** — BURST: spend 10 shards, clear void rocks in a radius, crack the Void King
 - **O** — ORBIT LOCK: spend 5 shards, orbit a planet, bank 20 shards for the next wave
-- **V** — VENT: spend 6 shards, dump 45 heat before IGNITION
 - **R** — instant restart
 - **1 / 2 / 3** — choose an upgrade between waves
 
@@ -44,12 +43,12 @@ Four live renders from the game code, 1280×720 JPEG q85, all under 256 KiB:
 
 | file | moment |
 | --- | --- |
-| `shots/01-cover.jpg` | wave 6 live cover: slingshot x8, heat 74%, Void King in its own top band, flare at the side |
+| `shots/01-cover.jpg` | wave 9 DAWN live cover: slingshot x16, HEAT 58%, Void King in its own top band, flare at the side |
 | `shots/02-pick.jpg` | pick-1-of-3 between waves |
-| `shots/03-gameover.jpg` | final score 18,940 with the six-line ledger, boss slain, instant restart |
-| `shots/04-starfall.jpg` | STARFALL, wave 6 — the brightest moment |
+| `shots/03-gameover.jpg` | final score 24,760 with the six-line ledger, boss slain, max chain x16, instant restart |
+| `shots/04-heat.jpg` | the HEAT moment — EMBER whips around ORIN-4, one flare charging, the King at 1/5 |
 
-Shared save state across the sheet: **WAVE 6 · SCORE 18,940 · BEST 21,480 · RUNS 23 · LIVES 4 · SHARDS 27 · HULL 64% · HEAT 74%**.
+Shared save state across the sheet: **WAVE 9 DAWN · SCORE 24,760 · BEST 28,940 · RUNS 31 · LIVES 5 · SHARDS 34 · HULL 57% · HEAT 58% · x16 · BOSS 1/5 · TIMER 0:52**.
 
 Regenerate deterministically:
 
@@ -67,7 +66,7 @@ The cover is rendered twice from independent page loads with seed 18940; raw and
 - `src/planets.ts` — planet layouts, gravity, slingshot band
 - `src/waves.ts` — wave weather, rock/shard/flare spawning
 - `src/boss.ts` — THE VOID KING state machine (PULL → SPIN → DEVOUR)
-- `src/update.ts` — simulation, heat/ignition/vent, collisions, death reasons, wave flow
+- `src/update.ts` — simulation, HEAT/OVERHEAT, shard venting, collisions, death reasons, wave flow
 - `src/staged.ts` — deterministic save states for the four shots
 - `src/render/*` — painted backdrop, planets, comet, effects, boss, HUD, screens
 

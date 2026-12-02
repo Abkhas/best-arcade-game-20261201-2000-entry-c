@@ -3,8 +3,8 @@
   "baseUrl": "http://127.0.0.1:4183",
   "seed": 18940,
   "rawCoverHashes": [
-    "547be40ce25d58a7949efa3afe2b1e9bc8ebe66036ad4c0e34d9c8f2b8c49d3b",
-    "547be40ce25d58a7949efa3afe2b1e9bc8ebe66036ad4c0e34d9c8f2b8c49d3b"
+    "0c1816f4f5950d7582f25aae0b1201c6ffb4348c69ea94bbc71effdd0faca1d1",
+    "0c1816f4f5950d7582f25aae0b1201c6ffb4348c69ea94bbc71effdd0faca1d1"
   ],
   "coverIdentical": true,
   "shots": [
@@ -14,9 +14,9 @@
       "sourceUrl": "http://127.0.0.1:4183/?shot=cover&seed=18940&freeze=1",
       "width": 1280,
       "height": 720,
-      "bytes": 179902,
-      "rawSha256": "547be40ce25d58a7949efa3afe2b1e9bc8ebe66036ad4c0e34d9c8f2b8c49d3b",
-      "packedSha256": "69f81a37372d47c89bf693d7226425cfb8922caf5cf4249ddf1cdb86bbc24e03"
+      "bytes": 184673,
+      "rawSha256": "0c1816f4f5950d7582f25aae0b1201c6ffb4348c69ea94bbc71effdd0faca1d1",
+      "packedSha256": "2c6acc52c3bbc58d0e3f662c7569be8d54fb0f3846beb5a6227579c3d14c8d1a"
     },
     {
       "file": "02-pick.jpg",
@@ -24,9 +24,9 @@
       "sourceUrl": "http://127.0.0.1:4183/?shot=pick&seed=18940&freeze=1",
       "width": 1280,
       "height": 720,
-      "bytes": 141478,
-      "rawSha256": "0bfce106f85cf7b59627a7322b6f2db2e382837e3e7d24b5e632f346a08f1f2f",
-      "packedSha256": "d7afc6ad11e9483940ef52beb04f308cdb8a6bbdc9dc29eb72dc7323d39cdabf"
+      "bytes": 142724,
+      "rawSha256": "17e28618cad859cc10bde128c19d9e1d82d1b9c2acaaa2852a463d0f1bf95e9a",
+      "packedSha256": "7d33632ec64cde4c0a2971959e07e0ec4dfbf97d1801bb3da62f684f77321519"
     },
     {
       "file": "03-gameover.jpg",
@@ -34,24 +34,24 @@
       "sourceUrl": "http://127.0.0.1:4183/?shot=gameover&seed=18940&freeze=1",
       "width": 1280,
       "height": 720,
-      "bytes": 123647,
-      "rawSha256": "bfadf27a5f9f58e4561536c40ec1df7d8e78dade28e1e0554c4d8db98ae453c8",
-      "packedSha256": "00c46dfed0c8ddf4dd1ab17dcb44cbcc4eda0196ba5a36dd8bbc08b213ea8554"
+      "bytes": 123737,
+      "rawSha256": "9425384afa17fdaff35958ab9aa87703be2cd8504c277989685c01d50a5350cf",
+      "packedSha256": "422cc5f1f773e787eef65086640b2c23f494868c94caca710879d322c93ff9ff"
     },
     {
-      "file": "04-starfall.jpg",
-      "label": "starfall",
-      "sourceUrl": "http://127.0.0.1:4183/?shot=starfall&seed=18940&freeze=1",
+      "file": "04-heat.jpg",
+      "label": "heat",
+      "sourceUrl": "http://127.0.0.1:4183/?shot=heat&seed=18940&freeze=1",
       "width": 1280,
       "height": 720,
-      "bytes": 180041,
-      "rawSha256": "55c9f18e703f99ff1706f4b6206dc7f558129922a398be9048880e53c4d4de86",
-      "packedSha256": "8eecb8e1e0bed6f52c51198358c4affb07f7ce51558d179ae52ec05c1aa88655"
+      "bytes": 171197,
+      "rawSha256": "d015f1a417f9f92404ed781c3517934289103949baa12217a8453f6621757784",
+      "packedSha256": "3e44e8fb931bec3ef22e72bb2ca02a323f9b4e45d7073f68c4d522f35fff1f1c"
     }
   ],
   "coverPackedHashes": [
-    "69f81a37372d47c89bf693d7226425cfb8922caf5cf4249ddf1cdb86bbc24e03",
-    "69f81a37372d47c89bf693d7226425cfb8922caf5cf4249ddf1cdb86bbc24e03"
+    "2c6acc52c3bbc58d0e3f662c7569be8d54fb0f3846beb5a6227579c3d14c8d1a",
+    "2c6acc52c3bbc58d0e3f662c7569be8d54fb0f3846beb5a6227579c3d14c8d1a"
   ],
   "coverPackedIdentical": true
 }

@@ -17,7 +17,7 @@ function clamp(value: number, min: number, max: number): number {
 
 const CANVAS_WIDTH = 1280;
 const CANVAS_HEIGHT = 720;
-const SHOT_KINDS = ['cover', 'pick', 'gameover', 'starfall'] as const;
+const SHOT_KINDS = ['cover', 'pick', 'gameover', 'heat'] as const;
 type ShotKind = (typeof SHOT_KINDS)[number];
 
 interface VoidSlingApi {
@@ -96,7 +96,7 @@ async function bootBrowser(): Promise<void> {
     api.render = () =>
       sceneModule.renderScene(ctx, state, {
         cover: kind === 'cover',
-        starfall: kind === 'starfall',
+        heat: kind === 'heat',
         frozen: true,
       });
     if (document.fonts?.ready) await document.fonts.ready;

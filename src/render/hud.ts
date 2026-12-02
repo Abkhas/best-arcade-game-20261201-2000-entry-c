@@ -1,5 +1,7 @@
-// One HUD skin for every screen: gilded small caps, serif numerals, thin rules,
-// no heavy panels. Numbers sit in corners and on world objects.
+// One HUD skin for every screen: gilded small caps, serif numerals, thin rules.
+// Three anchors only — score block top-left, instrument stack top-right, and a
+// single vitals rail along the bottom — so the field between them stays clear.
+// EMBER HEAT is part of the instrument stack and always prints its real percent.
 
 import { formatClock, formatNum, type GameState } from '../state';
 import { HEAT, PALETTE } from '../config';
@@ -17,6 +19,10 @@ export interface HudOptions {
   flareTracker?: boolean;
 }
 
+const RIGHT = 1232;
+const RAIL_LEFT = 336;
+const RAIL_RIGHT = 944;
+
 export function drawHud(ctx: CanvasRenderingContext2D, state: GameState, opts: HudOptions = {}): void {
   ctx.save();
   if (opts.dim) ctx.globalAlpha = 1 - opts.dim;
@@ -26,20 +32,19 @@ export function drawHud(ctx: CanvasRenderingContext2D, state: GameState, opts: H
   drawScore(ctx, state);
   drawWaveClock(ctx, state);
   if (state.mode === 'playing') drawHeat(ctx, state);
-  drawLives(ctx, state);
-  drawHull(ctx, state);
-  drawShards(ctx, state);
+  drawVitals(ctx, state);
   if (opts.flareTracker !== false && state.flares.some((f) => f.phase === 'charging')) {
     drawFlareTracker(ctx, state);
   }
   if (opts.controls) {
-    drawText(ctx, 'ARROWS / WASD FLY  ·  B BURST  ·  O ORBIT LOCK  ·  V VENT  ·  R RESTART', 640, 704, {
-      size: 9.5,
+    drawText(ctx, 'ARROWS / WASD FLY  ·  B BURST 10  ·  O ORBIT 5  ·  SHARDS VENT 4 HEAT  ·  R RESTART', 640, 714, {
+      size: 10,
+      weight: 700,
       align: 'center',
-      color: 'rgba(255,238,210,0.68)',
+      color: 'rgba(255,238,210,0.66)',
       glow: 'rgba(70,16,20,0.9)',
       glowBlur: 6,
-      letterSpacing: 2.2,
+      letterSpacing: 1.9,
     });
   }
   ctx.restore();
@@ -92,10 +97,10 @@ function drawRule(ctx: CanvasRenderingContext2D): void {
 
 function drawScore(ctx: CanvasRenderingContext2D, state: GameState): void {
   drawText(ctx, 'SCORE', 48, 124, {
-    size: 9,
+    size: 10.5,
     weight: 700,
     color: 'rgba(255,214,150,0.72)',
-    letterSpacing: 5,
+    letterSpacing: 4.4,
   });
   drawText(ctx, formatNum(state.score), 46, 172, {
     size: 48,
@@ -106,68 +111,67 @@ function drawScore(ctx: CanvasRenderingContext2D, state: GameState): void {
     glowBlur: 22,
     letterSpacing: -1,
   });
-  drawText(ctx, `BEST ${formatNum(state.best)}`, 48, 192, {
-    size: 9.5,
+  drawText(ctx, `BEST ${formatNum(state.best)}`, 48, 194, {
+    size: 10.5,
     weight: 700,
-    color: 'rgba(255,226,184,0.6)',
+    color: 'rgba(255,226,184,0.62)',
     letterSpacing: 3.2,
   });
 }
 
 function drawWaveClock(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const right = 1232;
-  drawText(ctx, `WAVE ${state.wave} · ${state.waveName}`, right, 50, {
+  drawText(ctx, `WAVE ${state.wave} · ${state.waveName}`, RIGHT, 48, {
     size: 13,
     weight: 700,
     align: 'right',
     color: '#ffe6ba',
     glow: 'rgba(38,8,22,0.95)',
     glowBlur: 9,
-    letterSpacing: 3.4,
+    letterSpacing: 3.2,
   });
-  drawText(ctx, formatClock(state.waveTimer), right, 112, {
-    size: 44,
+  drawText(ctx, formatClock(state.waveTimer), RIGHT, 108, {
+    size: 42,
     weight: 700,
     font: 'Georgia, "Palatino Linotype", serif',
     align: 'right',
-    color: gildedGradient(ctx, right - 130, 112, 130, 55),
+    color: gildedGradient(ctx, RIGHT - 130, 108, 130, 52),
     glow: state.waveTimer < 10 ? 'rgba(255,70,60,1)' : 'rgba(255,130,50,0.9)',
     glowBlur: 20,
     letterSpacing: -1,
   });
-  drawText(ctx, '— WAVE ENDS', right, 132, {
-    size: 9,
+  drawText(ctx, '— WAVE ENDS', RIGHT, 126, {
+    size: 10,
     weight: 700,
     align: 'right',
     color: 'rgba(255,214,160,0.66)',
-    letterSpacing: 3.4,
+    letterSpacing: 3.2,
   });
+  hairline(ctx, 960, 140, RIGHT, 'rgba(255,205,130,0.26)');
 }
 
 /**
- * EMBER HEAT — the visible half of the interlock. Filling it raises every
- * score; capping it costs hull and shards. Kept in the right column so it
- * never collides with the boss band or the cover headline.
+ * EMBER HEAT — the visible half of the interlock. The label, the exact percent,
+ * and the fill share one line so the number can never drift away from the bar.
+ * Shards are the vent: eating one dumps HEAT.ventPerShard, which is why the
+ * same currency pays BURST and ORBIT LOCK.
  */
 function drawHeat(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const x = 984;
-  const right = 1232;
-  const y = 210;
-  const width = right - x;
+  const x = 960;
+  const width = RIGHT - x;
   const pct = Math.max(0, Math.min(1, state.heat / HEAT.max));
   const hot = state.heat >= HEAT.warnAt;
   const pulse = hot ? 0.72 + Math.sin(state.time * 7) * 0.28 : 1;
 
-  drawText(ctx, 'EMBER HEAT', x, y, {
-    size: 9.5,
+  drawText(ctx, 'EMBER HEAT', x, 164, {
+    size: 10.5,
     weight: 700,
     color: hot ? '#ffc0a8' : 'rgba(255,224,166,0.8)',
     glow: hot ? 'rgba(255,60,50,0.95)' : 'rgba(70,16,20,0.85)',
     glowBlur: hot ? 10 : 5,
-    letterSpacing: 3.4,
+    letterSpacing: 3.2,
   });
-  drawText(ctx, `${Math.round(state.heat)}%`, right, y, {
-    size: 13,
+  drawText(ctx, `${Math.round(state.heat)}%`, RIGHT, 171, {
+    size: 22,
     weight: 700,
     align: 'right',
     font: 'Georgia, serif',
@@ -176,11 +180,12 @@ function drawHeat(ctx: CanvasRenderingContext2D, state: GameState): void {
     glowBlur: hot ? 12 : 8,
   });
 
-  const barY = y + 8;
+  const barY = 180;
+  const barH = 7;
   ctx.save();
-  ctx.fillStyle = 'rgba(255,206,140,0.14)';
-  ctx.fillRect(x, barY, width, 4);
-  const fill = ctx.createLinearGradient(x, barY, right, barY);
+  ctx.fillStyle = 'rgba(255,206,140,0.13)';
+  ctx.fillRect(x, barY, width, barH);
+  const fill = ctx.createLinearGradient(x, barY, RIGHT, barY);
   fill.addColorStop(0, '#ffd477');
   fill.addColorStop(0.55, '#ff9a5a');
   fill.addColorStop(1, '#ff5677');
@@ -188,138 +193,140 @@ function drawHeat(ctx: CanvasRenderingContext2D, state: GameState): void {
   ctx.fillStyle = fill;
   ctx.shadowColor = hot ? 'rgba(255,60,50,0.95)' : 'rgba(255,150,70,0.75)';
   ctx.shadowBlur = hot ? 12 : 7;
-  ctx.fillRect(x, barY, width * pct, 4);
+  ctx.fillRect(x, barY, width * pct, barH);
   ctx.shadowBlur = 0;
   ctx.globalAlpha = 1;
-  ctx.fillStyle = 'rgba(255,220,170,0.3)';
+  ctx.fillStyle = 'rgba(255,220,170,0.25)';
   for (let i = 1; i < 4; i++) {
-    ctx.fillRect(x + (width / 4) * i, barY, 1, 4);
+    ctx.fillRect(x + (width / 4) * i, barY, 1, barH);
   }
+  // The warning notch: crossing HEAT.warnAt is the last chance to eat a shard.
+  const notch = x + width * (HEAT.warnAt / HEAT.max);
+  ctx.fillStyle = 'rgba(255,90,70,0.9)';
+  ctx.fillRect(notch, barY - 3, 1.5, barH + 6);
   ctx.restore();
 
-  const canVent = state.shards >= HEAT.ventCost;
   const bonus = Math.round((state.heat / HEAT.max) * HEAT.scoreBonus * 100);
   drawText(
     ctx,
     hot
-      ? canVent
-        ? `HEAT +${bonus}% · OVERHEAT · V VENT -${HEAT.ventCost}`
-        : `OVERHEAT · FLY WIDE TO COOL`
-      : canVent
-        ? `HEAT +${bonus}% SCORE · V VENT -${HEAT.ventCost}`
-        : 'FLY WIDE TO COOL',
-    right,
-    y + 27,
+      ? `HEAT +${bonus}% · OVERHEAT AT 100`
+      : `+${bonus}% SCORE · x${state.multiplier} CHAIN`,
+    RIGHT,
+    202,
     {
-      size: 8.5,
+      size: 10,
       weight: 700,
       align: 'right',
-      color: hot ? 'rgba(255,170,150,0.92)' : 'rgba(255,214,170,0.5)',
-      letterSpacing: 2,
-      glow: 'rgba(70,16,20,0.8)',
+      color: hot ? 'rgba(255,180,158,0.92)' : 'rgba(255,214,170,0.6)',
+      letterSpacing: 1.8,
+      glow: hot ? 'rgba(255,60,50,0.7)' : 'rgba(70,16,20,0.8)',
       glowBlur: 4,
     },
   );
 }
 
-function drawLives(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const x = 48;
-  const y = 654;
-  drawText(ctx, 'LIVES', x, y, {
-    size: 9.5,
+/**
+ * One vitals rail instead of three corner clusters: lives, hull, shards read
+ * left-to-right on the same baseline, so the eye never crosses the field.
+ */
+function drawVitals(ctx: CanvasRenderingContext2D, state: GameState): void {
+  const ink = 'rgba(255,224,166,0.82)';
+  const glow = 'rgba(70,16,20,0.85)';
+  hairline(ctx, RAIL_LEFT, 642, RAIL_RIGHT, 'rgba(255,205,130,0.3)');
+
+  drawText(ctx, 'LIVES', 350, 662, {
+    size: 10.5,
     weight: 700,
-    color: 'rgba(255,224,166,0.8)',
-    glow: 'rgba(70,16,20,0.85)',
+    color: ink,
+    glow,
     glowBlur: 5,
     letterSpacing: 4,
   });
-  drawText(ctx, String(state.lives), x + 46, y + 22, {
-    size: 24,
+  drawText(ctx, String(state.lives), 350, 688, {
+    size: 22,
     weight: 700,
     font: 'Georgia, serif',
     color: '#ffefc9',
     glow: 'rgba(255,120,50,0.8)',
     glowBlur: 10,
   });
-  for (let i = 0; i < 3; i++) {
-    const px = x + 70 + i * 21;
+  for (let i = 0; i < 5; i++) {
+    const px = 390 + i * 16;
     const alive = i < state.lives;
     ctx.save();
-    ctx.translate(px, y + 11);
-    ctx.globalAlpha = alive ? 1 : 0.22;
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 8);
+    ctx.translate(px, 680);
+    ctx.globalAlpha = alive ? 1 : 0.2;
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 7);
     g.addColorStop(0, '#fff6dc');
     g.addColorStop(0.4, '#ffb861');
     g.addColorStop(1, 'rgba(255,90,60,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = alive ? '#fff3d2' : 'rgba(255,220,180,0.5)';
     ctx.beginPath();
-    ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
+    ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
-}
 
-function drawHull(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const x = 468;
-  const y = 654;
-  const width = 268;
-  const pct = Math.max(0, Math.min(1, state.hull / state.hullMax));
-  drawText(ctx, 'HULL', x, y, {
-    size: 9.5,
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,210,140,0.22)';
+  ctx.fillRect(478, 650, 1, 46);
+  ctx.fillRect(774, 650, 1, 46);
+  ctx.restore();
+
+  const hullX = 502;
+  const hullRight = 748;
+  const hullW = hullRight - hullX;
+  const hullPct = Math.max(0, Math.min(1, state.hull / state.hullMax));
+  drawText(ctx, 'HULL', hullX, 662, {
+    size: 10.5,
     weight: 700,
-    color: 'rgba(255,224,166,0.8)',
-    glow: 'rgba(70,16,20,0.85)',
+    color: ink,
+    glow,
     glowBlur: 5,
     letterSpacing: 4,
   });
-  drawText(ctx, `${Math.round(pct * 100)}%`, x + width, y + 20, {
+  drawText(ctx, `${Math.round(hullPct * 100)}%`, hullRight, 688, {
     size: 22,
     weight: 700,
     font: 'Georgia, serif',
     align: 'right',
-    color: pct < 0.35 ? '#ff8f7a' : '#ffeac0',
-    glow: pct < 0.35 ? 'rgba(255,60,50,0.95)' : 'rgba(255,130,60,0.7)',
+    color: hullPct < 0.35 ? '#ff8f7a' : '#ffeac0',
+    glow: hullPct < 0.35 ? 'rgba(255,60,50,0.95)' : 'rgba(255,130,60,0.7)',
     glowBlur: 12,
   });
-
-  const barY = y + 28;
   ctx.save();
-  ctx.fillStyle = 'rgba(255,206,140,0.14)';
-  ctx.fillRect(x, barY, width, 3);
-  const fill = ctx.createLinearGradient(x, barY, x + width, barY);
-  fill.addColorStop(0, pct < 0.35 ? '#ff5a52' : '#79f0c8');
-  fill.addColorStop(0.55, pct < 0.35 ? '#ff9060' : '#ffd477');
-  fill.addColorStop(1, pct < 0.35 ? '#ffb27a' : '#ff9a5a');
-  ctx.fillStyle = fill;
-  ctx.shadowColor = pct < 0.35 ? 'rgba(255,70,60,0.9)' : 'rgba(255,170,90,0.8)';
-  ctx.shadowBlur = 9;
-  ctx.fillRect(x, barY, width * pct, 3);
+  ctx.fillStyle = 'rgba(255,206,140,0.13)';
+  ctx.fillRect(hullX, 696, hullW, 4);
+  const hullFill = ctx.createLinearGradient(hullX, 696, hullRight, 696);
+  hullFill.addColorStop(0, hullPct < 0.35 ? '#ff5a52' : '#79f0c8');
+  hullFill.addColorStop(0.55, hullPct < 0.35 ? '#ff9060' : '#ffd477');
+  hullFill.addColorStop(1, hullPct < 0.35 ? '#ffb27a' : '#ff9a5a');
+  ctx.fillStyle = hullFill;
+  ctx.shadowColor = hullPct < 0.35 ? 'rgba(255,70,60,0.9)' : 'rgba(255,170,90,0.8)';
+  ctx.shadowBlur = 8;
+  ctx.fillRect(hullX, 696, hullW * hullPct, 4);
   ctx.shadowBlur = 0;
-  ctx.fillStyle = 'rgba(255,220,170,0.35)';
+  ctx.fillStyle = 'rgba(255,220,170,0.3)';
   for (let i = 0; i <= 4; i++) {
-    ctx.fillRect(x + (width / 4) * i, barY + 5, 1, 3);
+    ctx.fillRect(hullX + (hullW / 4) * i, 696, 1, 4);
   }
   ctx.restore();
-}
 
-function drawShards(ctx: CanvasRenderingContext2D, state: GameState): void {
-  const right = 1232;
-  const y = 654;
-  drawText(ctx, 'SHARDS', right - 48, y, {
-    size: 9.5,
+  drawText(ctx, 'SHARDS', 798, 662, {
+    size: 10.5,
     weight: 700,
-    align: 'right',
-    color: 'rgba(255,224,166,0.8)',
-    glow: 'rgba(70,16,20,0.85)',
+    color: ink,
+    glow,
     glowBlur: 5,
     letterSpacing: 4,
   });
-  drawText(ctx, String(state.shards), right, y + 22, {
-    size: 24,
+  drawText(ctx, String(state.shards), 896, 688, {
+    size: 22,
     weight: 700,
     font: 'Georgia, serif',
     align: 'right',
@@ -328,19 +335,19 @@ function drawShards(ctx: CanvasRenderingContext2D, state: GameState): void {
     glowBlur: 12,
   });
   ctx.save();
-  ctx.translate(right - 2, y - 7);
-  const g = ctx.createLinearGradient(-5, -5, 5, 5);
-  g.addColorStop(0, '#fffbe8');
-  g.addColorStop(0.6, '#ffc766');
-  g.addColorStop(1, '#f07630');
-  ctx.fillStyle = g;
+  ctx.translate(916, 677);
+  const gem = ctx.createLinearGradient(-5, -5, 5, 5);
+  gem.addColorStop(0, '#fffbe8');
+  gem.addColorStop(0.6, '#ffc766');
+  gem.addColorStop(1, '#f07630');
+  ctx.fillStyle = gem;
   ctx.shadowColor = 'rgba(255,180,70,0.9)';
   ctx.shadowBlur = 9;
   ctx.beginPath();
-  ctx.moveTo(0, -6);
-  ctx.lineTo(4.6, 0);
-  ctx.lineTo(0, 6);
-  ctx.lineTo(-4.6, 0);
+  ctx.moveTo(0, -5.5);
+  ctx.lineTo(4.2, 0);
+  ctx.lineTo(0, 5.5);
+  ctx.lineTo(-4.2, 0);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
@@ -356,10 +363,8 @@ function drawFlareTracker(ctx: CanvasRenderingContext2D, state: GameState): void
   }
   if (count === 0) return;
   const label = `FLARES · ${count} INCOMING · ${Math.ceil(soonest)}s`;
-  const right = 1232;
-  const y = 176;
   const pulse = 0.7 + Math.sin(state.time * 5) * 0.3;
-  drawText(ctx, label, right, y, {
+  drawText(ctx, label, RIGHT, 224, {
     size: 11,
     weight: 700,
     align: 'right',

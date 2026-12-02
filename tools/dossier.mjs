@@ -7,10 +7,10 @@ const { saveState, waves, breakdown } = readConfig();
 const manifest = JSON.parse(readFileSync('render-manifest.json', 'utf8'));
 
 const notes = {
-  '01-cover.jpg': 'Live play moment, wave 6. EMBER mid-slingshot off VESPER, x8 on the tail, THE VOID KING in its own top band, EMBER HEAT 74% vent-ready, flare at the side.',
+  '01-cover.jpg': 'Live play moment, wave 9 DAWN. EMBER mid-slingshot off ORIN-4, x16 on the tail, THE VOID KING in its own top band, EMBER HEAT 58%, flare at the side.',
   '02-pick.jpg': 'Between waves. Pick one of three: WIDER SLINGSHOT / +1 BURST / STRONGER HULL.',
-  '03-gameover.jpg': 'Final score 18,940 with the six-line run ledger, boss slain, max chain x8, instant restart.',
-  '04-starfall.jpg': 'STARFALL lighting the FLARE RUN field — shard cascade across the whole screen.',
+  '03-gameover.jpg': 'Final score 24,760 with the six-line run ledger, boss slain, max chain x16, instant restart.',
+  '04-heat.jpg': 'The HEAT moment: EMBER whips around ORIN-4 with the tail bent down its right side, one flare charging, the King at 1/5, and HEAT 58% / x16 in the HUD.',
 };
 
 const screenshots = manifest.shots.map((shot) => ({
@@ -36,7 +36,7 @@ const dossier = {
     fly: 'Arrow keys / WASD — thrust and steer',
     burst: 'B — spend 10 shards to clear void rocks in a radius',
     orbitLock: 'O — spend 5 shards to lock orbit and bank 20 shards for the next wave',
-    vent: 'V — spend 6 shards to vent 45 core heat before IGNITION',
+    shards: 'Each shard vents 4 HEAT, scores with the multiplier, and repairs 0.7 hull',
     restart: 'R — instant restart',
     choose: '1 / 2 / 3 — take an upgrade between waves',
   },
@@ -44,16 +44,16 @@ const dossier = {
     slingshot: 'Gravity rings accelerate EMBER along its heading; chain multiplier (max x16) rides the tail.',
     hull: 'Fourth vital. Shards repair hull; rocks, flares, and boss debris damage it.',
     heat: {
-      resource: 'EMBER HEAT 0–100. Every sling pass adds heat; passing wide cools it 7.5/s.',
-      payoff: 'Heat scales sling and shard score from +0% to +75%. Aggression funds the run.',
-      risk: 'At 100% the core IGNITES: -22 hull and a ring of 8 void rocks pulled inward.',
-      interlock: 'VENT costs 6 shards — the same shards BURST and ORBIT LOCK need. Safety spends the currency that keeps you alive; greed spends hull.',
+      resource: 'EMBER HEAT 0–100. A sling pass adds 6–17 HEAT; from wave 6 the core also creeps +1.6/s.',
+      payoff: 'Heat scales every sling and shard score from +0% to +75% at the top of the gauge.',
+      risk: 'At 100% the core OVERHEATS: multiplier collapses to x1, hull -15, HEAT resets to 40. The multiplier decays without a fresh chain.',
+      interlock: 'Shards are the vent: each shard dumps 4 HEAT while it scores, repairs 0.7 hull, and feeds BURST 10 / ORBIT LOCK 5.',
     },
     burst: 'Spends 10 shards, clears rocks in 210px, cracks the Void King event horizon.',
     orbitLock: 'Spends 5 shards, invulnerable orbit for 2.4s, harvests 20 shards next wave.',
     boss: {
       name: 'THE VOID KING',
-      hp: '2/5 in the event-horizon ring',
+      hp: '1/5 in the event-horizon ring',
       states: ['PULL', 'SPIN', 'DEVOUR'],
       notes: 'PULL drags EMBER inward; SPIN sweeps a debris ring; DEVOUR launches 12 rocks at once.',
     },
